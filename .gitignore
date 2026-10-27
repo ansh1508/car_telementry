@@ -1,0 +1,11 @@
+# Presentations: large binaries (~51 MB each) and they show the test location
+*.pptx
+~$*
+
+# Python
+__pycache__/
+*.pyc
+
+# Arduino / editor leftovers
+build/
+.vscode/
