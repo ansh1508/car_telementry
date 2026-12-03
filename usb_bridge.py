@@ -10,6 +10,7 @@ import argparse
 import itertools
 import json
 import re
+import sys
 import threading
 import time
 import webbrowser
@@ -160,6 +161,8 @@ def main():
     ap.add_argument("--http-port", type=int, default=8080)
     ap.add_argument("--no-browser", action="store_true", help="don't open the browser")
     args = ap.parse_args()
+    # garbled serial bytes after a reconnect must not crash the reader on a cp1252 console
+    sys.stdout.reconfigure(errors="replace")
 
     threading.Thread(target=reader, args=(args.port,), daemon=True).start()
     try:

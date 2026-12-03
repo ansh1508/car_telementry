@@ -10,6 +10,8 @@ Both modes show the same dashboard.
 - **MPU6050:** acceleration and rotation, 100 samples per second
 - **GPS:** position, speed, altitude and satellites, once per second
 - **Dashboard:** live charts, vibration level, jolts, tilt, GPS track, device health
+- **Satellite map:** the path you drove, drawn in yellow on Esri satellite imagery. It needs internet, so it works in USB mode on a laptop; offline (WiFi mode) the plain track shows instead. Drag the map to look around; it follows the car again after 15 s.
+- **Locate the car:** the car is a labelled dot with a circle showing GPS accuracy. **Locate car** jumps back to it, and **Open in Google Maps** gives directions to it. If the GPS loses its fix or the ESP32 goes offline, the dot turns grey and shows when and where it was last seen. That last position is kept in the browser, so it survives a page reload.
 - **Recording:** a button saves every sample to a CSV file on your phone or laptop, with a label such as `normal` or `wheel_weight`
 
 ## 1. Wiring
@@ -76,6 +78,19 @@ Notes:
 Type a label, press **Start recording**, drive, press **Stop recording**, then **Download CSV**. Keep the screen on while recording, because phones slow down background pages.
 
 CSV columns: `time_s, ax_ms2, ay_ms2, az_ms2, gx_dps, gy_dps, gz_dps, lat, lon, speed_kmph, sats, gps_fix, label`
+
+## Alerts
+
+The dashboard raises a red alert at the top, and puts ⚠ in the browser tab title, when:
+
+| Alert | Condition | Setting in `dashboard.h` |
+|---|---|---|
+| Possible accident | Vibration (the Vibration chart) above 3 m/s² | `ACCIDENT_VIB` |
+| Vehicle rolled over | Pitch or roll beyond 60° | `ROLLOVER_DEG` |
+| Sudden speed-up | GPS speed rises more than 15 km/h within 2 s | `SURGE_KMPH`, `SURGE_SECS` |
+| Overspeeding | Over 60 km/h for 5 s without a break | `OVERSPEED_KMPH`, `OVERSPEED_SECS` |
+
+Each episode raises one alert, which stays until you press **Clear alerts**. Speed alerts need a GPS fix. To demo the speed alerts on foot or with a toy car, lower the limits (for example `OVERSPEED_KMPH=5`). After changing `dashboard.h`, restart `start_usb_dashboard.bat`; for WiFi mode, upload the firmware again.
 
 ## Settings (top of `car_telemetry.ino`)
 
