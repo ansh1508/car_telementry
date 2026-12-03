@@ -11,7 +11,6 @@
 #include <WebServer.h>
 #include <Wire.h>
 #include <TinyGPSPlus.h>
-#include <SD.h>
 #include "esp_system.h"
 #include "esp_log.h"
 #include "dashboard.h"
@@ -35,7 +34,6 @@ const int GPS_TX_PIN = 17;  // ESP32 pin wired to GPS RX
 const uint32_t GPS_BAUD = 9600;
 const int I2C_SDA = 21;
 const int I2C_SCL = 22;
-const int SD_CS = 5;  // microSD on the default SPI pins: SCK 18, MISO 19, MOSI 23
 
 const uint32_t SAMPLE_HZ = 100;  // MPU6050 samples per second
 const uint32_t BUF_LEN = 512;    // samples kept for the dashboard (~5 s)
@@ -66,26 +64,6 @@ static volatile uint32_t mpuErrors = 0;
 static uint32_t bootId;
 RTC_NOINIT_ATTR uint32_t resetsSincePowerOn;  // survives software resets
 static const char *resetReason = "unknown";
-
-static bool sdOk = false;
-static uint32_t sdMB = 0;
-static const char *sdMsg = "not checked";
-
-// Boot self-test: mount the card, write a file, read it back, delete it.
-static void sdSelfTest() {
-  if (!SD.begin(SD_CS)) { sdMsg = "no card or wiring problem"; return; }
-  if (SD.cardType() == CARD_NONE) { sdMsg = "no card inserted"; return; }
-  sdMB = SD.cardSize() / (1024 * 1024);
-  File f = SD.open("/selftest.txt", FILE_WRITE);
-  bool wrote = f && f.print("car-telemetry") == 13;
-  if (f) f.close();
-  f = SD.open("/selftest.txt");
-  bool read = f && f.readString() == "car-telemetry";
-  if (f) f.close();
-  SD.remove("/selftest.txt");
-  sdOk = wrote && read;
-  sdMsg = sdOk ? "ok" : (wrote ? "read-back failed" : "write failed");
-}
 
 // ---------------- MPU6050 ----------------
 static bool mpuWrite(uint8_t reg, uint8_t val) {
@@ -184,7 +162,7 @@ static int writeStatus(char *out, size_t size) {
     "\"boot\":%lu,\"up\":%lu,\"rst\":\"%s\",\"resets\":%lu,\"heap\":%lu,\"wifi\":%s,\"clients\":%d,"
     "\"hz\":%lu,\"mpu\":%s,\"mpuAddr\":%u,\"whoami\":%u,\"mpuErr\":%lu,\"as\":%.8f,\"gs\":%.8f,"
     "\"gps\":{\"chars\":%lu,\"good\":%lu,\"bad\":%lu,\"fix\":%s,\"lat\":%s,\"lon\":%s,\"kmph\":%s,\"alt\":%s,"
-    "\"sats\":%lu,\"inView\":%d,\"hdop\":%s,\"utc\":%s},\"sd\":{\"ok\":%s,\"mb\":%lu,\"msg\":\"%s\"}",
+    "\"sats\":%lu,\"inView\":%d,\"hdop\":%s,\"utc\":%s}",
     (unsigned long)bootId, (unsigned long)millis(), resetReason, (unsigned long)resetsSincePowerOn,
     (unsigned long)ESP.getFreeHeap(), WIFI_ENABLED ? "true" : "false",
     WIFI_ENABLED ? WiFi.softAPgetStationNum() : 0,
@@ -192,8 +170,7 @@ static int writeStatus(char *out, size_t size) {
     ACCEL_SCALE, GYRO_SCALE,
     (unsigned long)gps.charsProcessed(), (unsigned long)gps.passedChecksum(), (unsigned long)gps.failedChecksum(),
     fix ? "true" : "false",
-    lat, lon, spd, alt, (unsigned long)gps.satellites.value(), atoi(satsInView.value()), hdop, utc,
-    sdOk ? "true" : "false", (unsigned long)sdMB, sdMsg);
+    lat, lon, spd, alt, (unsigned long)gps.satellites.value(), atoi(satsInView.value()), hdop, utc);
 }
 
 // GET /data?since=N  ->  status + every sample after seq N (or the last second).
@@ -323,10 +300,6 @@ void setup() {
   if (mpuOk) Serial.printf("MPU6050 OK at 0x%02X (WHO_AM_I 0x%02X)\n", mpuAddr, mpuWhoAmI);
   else Serial.println("MPU6050 NOT found - check SDA=21, SCL=22, VCC, GND. Will keep retrying.");
   xTaskCreatePinnedToCore(samplerTask, "sampler", 4096, nullptr, 2, nullptr, 1);
-
-  sdSelfTest();
-  if (sdOk) Serial.printf("SD card OK: %lu MB, write/read test passed\n", (unsigned long)sdMB);
-  else Serial.printf("SD card FAILED: %s - check CS=5, SCK=18, MISO=19, MOSI=23, VCC=VIN(5V), FAT32\n", sdMsg);
 
   if (!WIFI_ENABLED) {
     Serial.println("WiFi is OFF (WIFI_ENABLED = false). Run start_usb_dashboard.bat on the laptop.");

@@ -119,7 +119,6 @@ button:disabled{opacity:.45;cursor:default}
         <dt>Last restart</dt><dd id="rst">–</dd>
         <dt>MPU6050</dt><dd id="mpu">–</dd>
         <dt>GPS data</dt><dd id="gpsd">–</dd>
-        <dt>SD card</dt><dd id="sd">–</dd>
         <dt>Link</dt><dd id="link">–</dd>
       </dl>
     </div>
@@ -257,7 +256,6 @@ function updateText(d){
   $('rst').innerHTML=(d.rst==='brownout'?'<span class="badc">brownout (power dip)</span>':d.rst)+(d.resets?' · '+d.resets+' resets since power-on':'');
   $('mpu').textContent=d.mpu?'OK at 0x'+d.mpuAddr.toString(16)+' (id 0x'+d.whoami.toString(16)+')'+(d.mpuErr?' · '+d.mpuErr+' read errors':''):'not responding';
   $('gpsd').textContent=g.chars+' chars · '+g.good+' good / '+g.bad+' bad sentences';
-  $('sd').textContent=!d.sd?'–':d.sd.ok?'OK · '+d.sd.mb+' MB card, write/read test passed':'FAILED: '+d.sd.msg;
   $('link').textContent=(d.link==='usb'?'USB · ':'WiFi · ')+Math.round(pollMs)+' ms per update · '+(dropped+(d.usbDropped||0))+' samples dropped · '+Math.round(d.heap/1024)+' KB free';
 
   const al=events.map(e=>['bad','⚠ '+e]);
