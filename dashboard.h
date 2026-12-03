@@ -36,7 +36,11 @@ main{max-width:1100px;margin:0 auto;padding:12px 16px 32px;display:grid;gap:12px
 .legend{display:flex;gap:10px;font-size:12px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
 .legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
 canvas{display:block;width:100%;height:170px}
+[hidden]{display:none!important}
 #track{height:220px}
+#map{height:320px;border-radius:8px;margin-bottom:8px}
+.locate{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:13px}
+.locate a{color:var(--accent)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0 0;font-size:13px}
 dt{color:var(--muted)} dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .rec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
@@ -53,6 +57,7 @@ button:disabled{opacity:.45;cursor:default}
   <h1>Car Telemetry</h1>
   <span id="conn" class="pill"><span class="dot"></span><span id="connTxt">Connecting…</span></span>
   <span class="meta" id="meta"></span>
+  <button id="clearEv" class="stop" hidden onclick="events.length=0">Clear alerts</button>
 </header>
 <main>
   <div id="alerts"></div>
@@ -85,6 +90,12 @@ button:disabled{opacity:.45;cursor:default}
   <section class="row2">
     <div class="card">
       <div class="ch-head"><b>GPS</b><span class="legend" id="fixTxt">–</span></div>
+      <div id="map" hidden></div>
+      <div class="locate">
+        <button id="locBtn" hidden>Locate car</button>
+        <a id="gmaps" target="_blank" rel="noopener" hidden>Open in Google Maps</a>
+        <span id="seen" class="sub">Car location unknown: waiting for the first GPS fix</span>
+      </div>
       <canvas id="track"></canvas>
       <dl>
         <dt>Position</dt><dd id="pos">–</dd>
@@ -119,7 +130,19 @@ const G0=9.80665, WIN=10000, VWIN=120000;
 let since=-1, boot=null, as=0, gs=0, dropped=0, restarts=[], lastData=null, dirty=false, pollMs=0;
 const A={t:[],x:[],y:[],z:[],m:[]}, R={t:[],x:[],y:[],z:[]}, V={t:[],v:[]};
 let track=[], lastGps={lat:null,lon:null,kmph:null,sats:0,fix:false};
+// Last known car position, kept in the browser so it survives a reload or the ESP32 going offline.
+let carPos=null, carSaved=0;
+try{carPos=JSON.parse(localStorage.carPos||'null');}catch(e){}
 let rec=null;
+
+// Event alerts. Tune for the vehicle; lower them to demo with a toy car.
+const ACCIDENT_VIB=3;                       // m/s² on the Vibration chart
+const ROLLOVER_DEG=60;                      // pitch or roll beyond this
+const OVERSPEED_KMPH=60, OVERSPEED_SECS=5;  // over the limit this long, continuously
+const SURGE_KMPH=15, SURGE_SECS=2;          // speed gain within this time = sudden speed-up
+let events=[], eventOn={}, overSince=null, speeds=[];
+// GPS track: ignore drift while standing still (NEO-6M error is ~2.5 m per HDOP unit)
+const TRACK_MIN_KMPH=2, TRACK_MIN_STEP_M=3;
 
 let C={};
 function readColors(){const s=getComputedStyle(document.documentElement);
@@ -148,11 +171,16 @@ function onData(d){
     restarts.push({at:new Date().toLocaleTimeString(),why:d.rst});
     for(const o of [A,R,V])for(const k in o)o[k].length=0;
     if(rec&&!rec.stopped)rec.reboot=true;
+    speeds.length=0; overSince=null;  // the ESP32's clock restarted
   }
   boot=d.boot; as=d.as; gs=d.gs;
   if(d.gap&&since>=0)dropped+=Math.max(0,d.s0-(since+1));
   const g=d.gps;
   lastGps={lat:g.lat,lon:g.lon,kmph:g.kmph,sats:g.sats,fix:g.fix};
+  if(g.fix&&g.lat!=null){
+    carPos={lat:g.lat,lon:g.lon,hdop:g.hdop,t:Date.now()};
+    if(carPos.t-carSaved>5000){carSaved=carPos.t;try{localStorage.carPos=JSON.stringify(carPos);}catch(e){}}
+  }
   for(let i=0;i<d.s.length;i++){
     const s=d.s[i], t=s[0];
     const ax=s[1]*as, ay=s[2]*as, az=s[3]*as, gx=s[4]*gs, gy=s[5]*gs, gz=s[6]*gs;
@@ -164,10 +192,34 @@ function onData(d){
   const tEnd=A.t.length?A.t[A.t.length-1]:0;
   trim(A,tEnd-WIN); trim(R,tEnd-WIN);
   if(g.fix&&g.lat!=null){
+    // A still GPS wanders by metres; only extend the track when really moving and past the position error.
     const p=track[track.length-1];
-    if(!p||Math.abs(p[0]-g.lat)>2e-6||Math.abs(p[1]-g.lon)>2e-6){track.push([g.lat,g.lon]);if(track.length>3000)track.shift();}
+    const step=p?Math.hypot((g.lon-p[1])*Math.cos(g.lat*Math.PI/180)*111320,(g.lat-p[0])*110540):0;
+    const moving=g.kmph!=null&&g.kmph>=TRACK_MIN_KMPH;
+    if(!p||(moving&&step>=Math.max(TRACK_MIN_STEP_M,2.5*(g.hdop||1)))){track.push([g.lat,g.lon]);trackVer++;if(track.length>3000)track.shift();}
   }
-  lastData=d; updateStats(tEnd); updateText(d); dirty=true;
+  lastData=d; checkEvents(updateStats(tEnd),d); updateText(d); dirty=true;
+}
+
+// Logs an event once each time its condition turns on, so one long episode is one alert.
+function raise(key,on,msg){
+  if(on&&!eventOn[key]){events.unshift(new Date().toLocaleTimeString()+' · '+msg);events.length=Math.min(events.length,10);}
+  eventOn[key]=on;
+}
+function checkEvents(m,d){
+  if(m){
+    raise('accident',m.vib>ACCIDENT_VIB,'Possible accident: vibration '+fmt(m.vib,1)+' m/s² (limit '+ACCIDENT_VIB+')');
+    raise('rollover',Math.abs(m.pitch)>ROLLOVER_DEG||Math.abs(m.roll)>ROLLOVER_DEG,
+      'Vehicle rolled over: pitch '+fmt(m.pitch,0)+'°, roll '+fmt(m.roll,0)+'°');
+  }
+  const g=d.gps, v=g.fix?g.kmph:null, t=d.up;
+  if(v==null){speeds.length=0;overSince=null;eventOn.surge=eventOn.overspeed=false;return;}
+  speeds.push([t,v]); while(speeds[0][0]<t-SURGE_SECS*1000)speeds.shift();
+  const gain=v-Math.min(...speeds.map(p=>p[1]));
+  raise('surge',gain>SURGE_KMPH,'Sudden speed-up: +'+fmt(gain,0)+' km/h in '+SURGE_SECS+' s, now '+fmt(v,0)+' km/h');
+  if(v>OVERSPEED_KMPH)overSince??=t; else overSince=null;
+  raise('overspeed',overSince!=null&&t-overSince>=OVERSPEED_SECS*1000,
+    'Overspeeding: '+fmt(v,0)+' km/h for over '+OVERSPEED_SECS+' s (limit '+OVERSPEED_KMPH+' km/h)');
 }
 
 function updateStats(tEnd){
@@ -186,6 +238,7 @@ function updateStats(tEnd){
   const pitch=Math.atan2(-sx,Math.hypot(sy,sz))*180/Math.PI, roll=Math.atan2(sy,sz)*180/Math.PI;
   $('tilt').innerHTML=fmt(pitch,0)+'° / '+fmt(roll,0)+'°';
   $('lax').textContent=fmt(A.x[n-1],2); $('lay').textContent=fmt(A.y[n-1],2); $('laz').textContent=fmt(A.z[n-1],2);
+  return {vib,pitch,roll};
 }
 
 function updateText(d){
@@ -195,7 +248,7 @@ function updateText(d){
   $('spd').innerHTML=g.kmph!=null&&g.fix?fmt(g.kmph,1)+'<small>km/h</small>':'–';
   $('spdSub').textContent=g.fix?'GPS fix · '+g.sats+' satellites':(gpsData?'no fix yet':'no GPS data');
   $('fixTxt').innerHTML=g.fix?'<span class="ok">● Fix</span>':(gpsData?'<span class="warn">● No fix</span>':'<span class="badc">● No data</span>');
-  $('pos').textContent=g.fix?g.lat.toFixed(6)+', '+g.lon.toFixed(6):'–';
+  $('pos').textContent=g.fix?g.lat.toFixed(6)+', '+g.lon.toFixed(6):carPos?carPos.lat.toFixed(6)+', '+carPos.lon.toFixed(6)+' (last known)':'–';
   $('sats').textContent=g.sats+' used · '+g.inView+' in view';
   $('alt').textContent=g.alt!=null?g.alt.toFixed(1)+' m':'–';
   $('hdop').textContent=g.hdop!=null?g.hdop.toFixed(2)+(g.hdop<2?' (good)':g.hdop<5?' (ok)':' (poor)'):'–';
@@ -205,7 +258,9 @@ function updateText(d){
   $('gpsd').textContent=g.chars+' chars · '+g.good+' good / '+g.bad+' bad sentences';
   $('link').textContent=(d.link==='usb'?'USB · ':'WiFi · ')+Math.round(pollMs)+' ms per update · '+(dropped+(d.usbDropped||0))+' samples dropped · '+Math.round(d.heap/1024)+' KB free';
 
-  const al=[];
+  const al=events.map(e=>['bad','⚠ '+e]);
+  $('clearEv').hidden=!events.length;
+  document.title=(events.length?'⚠ ':'')+'Car Telemetry';
   if(d.rst==='brownout'||d.resets>0)al.push(['bad','The ESP32 restarted '+(d.resets||1)+'× since power-on (last reason: '+d.rst+'). '+
     (d.rst==='brownout'?'Its power supply is dipping: use a short, thick USB cable or a power bank, and power the GPS from 5V/VIN instead of 3V3.':'Check the USB serial output for details.')]);
   if(!d.mpu)al.push(['bad','MPU6050 is not responding. Check SDA → GPIO21, SCL → GPIO22, VCC → 3V3, GND → GND.']);
@@ -244,7 +299,57 @@ function chart(cv,t,series,tMax,span,minSpan,unitDigits){
   }
 }
 
+// Satellite map. Needs internet (USB mode on a laptop); without it the plain track below stays.
+let map=null, mapLine, mapDot, mapAcc, mapVer=-1, mapFollow=true, followTimer, trackVer=0;
+function loadMap(){
+  const css=Object.assign(document.createElement('link'),{rel:'stylesheet',crossOrigin:'',
+    href:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',integrity:'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY='});
+  const js=Object.assign(document.createElement('script'),{crossOrigin:'',
+    src:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',integrity:'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='});
+  js.onload=()=>{
+    $('map').hidden=false; $('track').hidden=true;
+    map=L.map('map').setView([22,79],4);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {maxNativeZoom:19,maxZoom:21,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}).addTo(map);
+    L.control.scale({imperial:false}).addTo(map);
+    mapLine=L.polyline([],{color:'#ffd400',weight:4}).addTo(map);
+    mapAcc=L.circle([0,0],{radius:5,weight:1,color:'#2f81f7',fillOpacity:.15,interactive:false});
+    mapDot=L.circleMarker([0,0],{radius:8,color:'#fff',weight:2,fillColor:'#2f81f7',fillOpacity:1})
+      .bindTooltip('Car',{permanent:true,direction:'top',offset:[0,-8]});
+    // stop following while the user looks around, resume after 15 s
+    map.on('dragstart',()=>{mapFollow=false;clearTimeout(followTimer);followTimer=setTimeout(()=>mapFollow=true,15000);});
+    $('locBtn').hidden=false; $('locBtn').onclick=locateCar;
+    dirty=true;
+  };
+  document.head.append(css,js);
+}
+function drawMap(){
+  if(!carPos)return;
+  const ll=[carPos.lat,carPos.lon], live=lastGps.fix;
+  if(!map.hasLayer(mapDot)){mapAcc.addTo(map);mapDot.setLatLng(ll).addTo(map);map.setView(ll,18);}
+  mapDot.setLatLng(ll).setStyle({fillColor:live?'#2f81f7':'#8b949e',dashArray:live?null:'3'});
+  mapDot.setTooltipContent(live?'Car':'Car (last seen)');
+  mapAcc.setLatLng(ll).setRadius(2.5*(carPos.hdop||2));   // NEO-6M error ≈ 2.5 m per HDOP unit
+  if(mapVer!==trackVer){mapVer=trackVer;mapLine.setLatLngs(track);}
+  if(mapFollow&&live&&!map.getBounds().pad(-0.2).contains(ll))map.panTo(ll);
+}
+function locateCar(){
+  if(!carPos||!map)return;
+  clearTimeout(followTimer); mapFollow=true; map.setView([carPos.lat,carPos.lon],18);
+}
+// "Live" or "last seen …" under the map, refreshed every second even while the ESP32 is offline.
+function showSeen(){
+  if(!carPos)return;
+  const live=lastGps.fix&&Date.now()-carPos.t<5000, ago=Math.round((Date.now()-carPos.t)/1000);
+  const a=$('gmaps'); a.hidden=false; a.href='https://www.google.com/maps?q='+carPos.lat+','+carPos.lon;
+  $('seen').textContent=live?'Live position (±'+Math.round(2.5*(carPos.hdop||2))+' m)':
+    'Last seen '+new Date(carPos.t).toLocaleString()+' ('+(ago<120?ago+' s':Math.round(ago/60)+' min')+' ago)';
+  dirty=true;
+}
+setInterval(showSeen,1000);
+
 function drawTrack(){
+  if(map)return drawMap();
   const [g,w,h]=setup($('track'));
   g.font='12px system-ui,sans-serif'; g.fillStyle=C.muted; g.textAlign='center'; g.textBaseline='middle';
   if(!track.length){g.fillText(lastGps.fix?'Waiting for movement…':'Track appears here once the GPS has a fix',w/2,h/2);return;}
@@ -309,7 +414,7 @@ $('dlBtn').onclick=()=>{
 };
 setInterval(()=>{if(rec)recUi();},500);
 
-poll(); requestAnimationFrame(draw);
+poll(); requestAnimationFrame(draw); loadMap();
 </script>
 </body></html>
 )rawliteral";
