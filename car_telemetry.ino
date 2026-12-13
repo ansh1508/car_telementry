@@ -1,28 +1,45 @@
-// Car telemetry: ESP32 + MPU6050 + GPS -> live dashboard.
+// Car telemetry: ESP32 + MPU6050 + GPS + DS18B20 temperature probe -> live dashboard.
 //
 // WiFi mode: on power-up the ESP32 creates its own WiFi network and serves the
 // dashboard itself at http://192.168.4.1 (no laptop server, no internet needed).
 // USB mode: run start_usb_dashboard.bat on the laptop; the same dashboard opens
 // there, fed over the USB cable. Both work at once when WiFi is enabled.
+// microSD: from power-on, every sample (100 Hz) plus the GPS position is written to
+// a new /log_NNN.csv on the card, with or without the laptop. Flushed every second,
+// so cutting the power loses at most the last second.
 //
-// Board: "ESP32 Dev Module". Libraries: TinyGPSPlus (MPU6050 is read directly).
+// Board: "ESP32 Dev Module". Libraries: TinyGPSPlus, OneWire (MPU6050 and DS18B20 are read directly).
 
+#include <OneWire.h>
 #include <WiFi.h>
 #include <WebServer.h>
+#include <DNSServer.h>
+#include <ESPmDNS.h>
 #include <Wire.h>
+#include <SD.h>
 #include <TinyGPSPlus.h>
 #include "esp_system.h"
 #include "esp_log.h"
 #include "dashboard.h"
 
 // ---------------- Settings ----------------
-// This board resets the moment WiFi starts (its power supply can't deliver the
-// surge), so WiFi is off and the dashboard runs over USB instead. Set to true
-// once the cable/board is replaced and WiFi starts without a brownout.
-const bool WIFI_ENABLED = false;
+// false = no WiFi; the dashboard then runs over USB (start_usb_dashboard.bat).
+const bool WIFI_ENABLED = true;
 
+// The ESP32's own network. Always on, so the dashboard works even without a hotspot.
 const char *AP_SSID = "CarTelemetry";
 const char *AP_PASS = "car12345";  // WiFi password, at least 8 characters
+
+// Your phone's hotspot. When it's on, the ESP32 joins it too, so the phone keeps
+// mobile data and the satellite map loads. The name and password live in secrets.h,
+// which git ignores: copy secrets.example.h to secrets.h and fill it in. Without it, this is skipped.
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+const char *HOTSPOT_SSID = "";
+const char *HOTSPOT_PASS = "";
+#endif
+const char *HOSTNAME = "cartelemetry";  // dashboard also at http://cartelemetry.local
 
 // Lower transmit power = smaller current spikes, which keeps a weak power
 // supply from resetting the board. Range is still ~15-20 m. Raise to
@@ -34,6 +51,8 @@ const int GPS_TX_PIN = 17;  // ESP32 pin wired to GPS RX
 const uint32_t GPS_BAUD = 9600;
 const int I2C_SDA = 21;
 const int I2C_SCL = 22;
+const int SD_CS = 5;  // microSD on the default SPI pins: SCK 18, MISO 19, MOSI 23
+const int TEMP_PIN = 4;  // DS18B20 data (yellow), 4.7k pull-up to 3V3
 
 const uint32_t SAMPLE_HZ = 100;  // MPU6050 samples per second
 const uint32_t BUF_LEN = 512;    // samples kept for the dashboard (~5 s)
@@ -45,6 +64,7 @@ const float GYRO_SCALE = 1.0f / 65.5f;         // deg/s per LSB
 
 // ---------------- State ----------------
 WebServer server(80);
+DNSServer dns;  // answers every name with 192.168.4.1, so phones' "internet check" reaches us
 TinyGPSPlus gps;
 TinyGPSCustom satsInView(gps, "GPGSV", 3);
 
@@ -60,6 +80,13 @@ static uint8_t mpuAddr = 0;  // 0 = not found
 static uint8_t mpuWhoAmI = 0;
 static volatile bool mpuOk = false;
 static volatile uint32_t mpuErrors = 0;
+
+static OneWire tempBus(TEMP_PIN);
+static float tempC = NAN;  // NAN = probe missing or bad reading
+
+static File logFile;
+static char logName[16] = "";
+static uint32_t logRows = 0;
 
 static uint32_t bootId;
 RTC_NOINIT_ATTR uint32_t resetsSincePowerOn;  // survives software resets
@@ -138,6 +165,47 @@ static void samplerTask(void *) {
   }
 }
 
+// Copies up to max samples starting at nextSeq. A reader more than BUF_LEN behind skips ahead.
+static uint32_t takeSamples(uint32_t &nextSeq, Sample *out, uint32_t max) {
+  portENTER_CRITICAL(&ringMux);
+  uint32_t count = sampleCount;
+  if (count - nextSeq > BUF_LEN) nextSeq = count - BUF_LEN;
+  uint32_t n = count - nextSeq;
+  if (n > max) n = max;
+  for (uint32_t i = 0; i < n; i++) out[i] = ring[(nextSeq + i) % BUF_LEN];
+  portEXIT_CRITICAL(&ringMux);
+  return n;
+}
+
+// ---------------- DS18B20 ----------------
+// Once a second: read the conversion started a second ago, then start the next one.
+// Never waits for the 750 ms conversion, so the loop keeps running.
+static void serviceTemp() {
+  static uint32_t last = 0;
+  static bool pending = false;
+  if (last && millis() - last < 1000) return;
+  last = millis();
+  if (pending) {
+    uint8_t d[9];
+    bool ok = tempBus.reset();
+    if (ok) {
+      tempBus.skip();  // one sensor on the wire
+      tempBus.write(0xBE);
+      for (uint8_t &b : d) b = tempBus.read();
+      ok = OneWire::crc8(d, 8) == d[8] && d[4] != 0;  // d[4] = config byte, never 0 on a real reply
+    }
+    int16_t raw = (int16_t)(d[1] << 8 | d[0]);
+    tempC = ok && raw != 0x0550 ? raw / 16.0f : NAN;  // 0x0550 = 85.00 C, the "no conversion yet" value
+  }
+  pending = tempBus.reset();
+  if (pending) {
+    tempBus.skip();
+    tempBus.write(0x44);  // start a conversion
+  } else {
+    tempC = NAN;  // nothing answered: probe unplugged or no pull-up
+  }
+}
+
 // ---------------- Web ----------------
 static void handleRoot() {
   server.sendHeader("Cache-Control", "no-store");
@@ -157,13 +225,17 @@ static int writeStatus(char *out, size_t size) {
   if (gps.hdop.isValid()) snprintf(hdop, sizeof hdop, "%.2f", gps.hdop.hdop());
   if (gps.time.isValid())
     snprintf(utc, sizeof utc, "\"%02d:%02d:%02d\"", gps.time.hour(), gps.time.minute(), gps.time.second());
+  char temp[12] = "null";
+  if (!isnan(tempC)) snprintf(temp, sizeof temp, "%.2f", tempC);
+  char sta[20] = "null";  // our address on the phone's hotspot, when joined
+  if (WIFI_ENABLED && WiFi.status() == WL_CONNECTED) snprintf(sta, sizeof sta, "\"%s\"", WiFi.localIP().toString().c_str());
 
   return snprintf(out, size,
-    "\"boot\":%lu,\"up\":%lu,\"rst\":\"%s\",\"resets\":%lu,\"heap\":%lu,\"wifi\":%s,\"clients\":%d,"
+    "\"sta\":%s,\"tempC\":%s,\"boot\":%lu,\"up\":%lu,\"rst\":\"%s\",\"resets\":%lu,\"heap\":%lu,\"wifi\":%s,\"clients\":%d,"
     "\"hz\":%lu,\"mpu\":%s,\"mpuAddr\":%u,\"whoami\":%u,\"mpuErr\":%lu,\"as\":%.8f,\"gs\":%.8f,"
     "\"gps\":{\"chars\":%lu,\"good\":%lu,\"bad\":%lu,\"fix\":%s,\"lat\":%s,\"lon\":%s,\"kmph\":%s,\"alt\":%s,"
     "\"sats\":%lu,\"inView\":%d,\"hdop\":%s,\"utc\":%s}",
-    (unsigned long)bootId, (unsigned long)millis(), resetReason, (unsigned long)resetsSincePowerOn,
+    sta, temp, (unsigned long)bootId, (unsigned long)millis(), resetReason, (unsigned long)resetsSincePowerOn,
     (unsigned long)ESP.getFreeHeap(), WIFI_ENABLED ? "true" : "false",
     WIFI_ENABLED ? WiFi.softAPgetStationNum() : 0,
     (unsigned long)SAMPLE_HZ, mpuOk ? "true" : "false", mpuAddr, mpuWhoAmI, (unsigned long)mpuErrors,
@@ -229,13 +301,7 @@ static void serviceUsbStream() {
 
   static Sample chunk[32];
   for (;;) {
-    portENTER_CRITICAL(&ringMux);
-    uint32_t count = sampleCount;
-    if (count - nextSeq > BUF_LEN) nextSeq = count - BUF_LEN;  // fell behind: skip ahead
-    uint32_t n = count - nextSeq;
-    if (n > 32) n = 32;
-    for (uint32_t i = 0; i < n; i++) chunk[i] = ring[(nextSeq + i) % BUF_LEN];
-    portEXIT_CRITICAL(&ringMux);
+    uint32_t n = takeSamples(nextSeq, chunk, 32);
     if (!n) break;
     for (uint32_t i = 0; i < n; i++) {
       const Sample &s = chunk[i];
@@ -252,6 +318,76 @@ static void serviceUsbStream() {
     len += writeStatus(line + len, sizeof line - len);
     snprintf(line + len, sizeof line - len, "}\n");
     Serial.print(line);
+  }
+}
+
+// ---------------- microSD log ----------------
+static bool sdOpen() {
+  if (!SD.begin(SD_CS) && !SD.begin(SD_CS, SPI, 4000000)) return false;
+  int i = 1;
+  for (; i < 1000; i++) {
+    snprintf(logName, sizeof logName, "/log_%03d.csv", i);
+    if (!SD.exists(logName)) break;
+  }
+  if (i == 1000 || !(logFile = SD.open(logName, FILE_WRITE))) {  // card full of logs: never overwrite one
+    SD.end();
+    return false;
+  }
+  logFile.println("ms,ax,ay,az,gx,gy,gz,lat,lon,kmph,alt_m,sats,hdop,utc,temp_c");  // m/s^2, deg/s, deg C
+  logFile.flush();
+  logRows = 0;
+  Serial.printf("microSD: logging to %s\n", logName);
+  return true;
+}
+
+// Writes every new sample with the latest GPS fix. With no card, retries every 5 s.
+static void serviceSdLog() {
+  static uint32_t nextSeq = 0, lastFlush = 0, lastTry = 0;
+  if (!logFile) {
+    if (lastTry && millis() - lastTry < 5000) return;
+    lastTry = millis();
+    if (!sdOpen()) return;
+    nextSeq = sampleCount;
+  }
+
+  char g[128];  // GPS and temperature columns, empty when there is no reading
+  bool fix = gps.location.isValid() && gps.location.age() < 3000;
+  int gl = fix ? snprintf(g, sizeof g, ",%.6f,%.6f", gps.location.lat(), gps.location.lng()) : snprintf(g, sizeof g, ",,");
+  gl += (fix && gps.speed.isValid()) ? snprintf(g + gl, sizeof g - gl, ",%.2f", gps.speed.kmph()) : snprintf(g + gl, sizeof g - gl, ",");
+  gl += (fix && gps.altitude.isValid()) ? snprintf(g + gl, sizeof g - gl, ",%.1f", gps.altitude.meters()) : snprintf(g + gl, sizeof g - gl, ",");
+  gl += snprintf(g + gl, sizeof g - gl, ",%lu,", (unsigned long)gps.satellites.value());
+  if (gps.hdop.isValid()) gl += snprintf(g + gl, sizeof g - gl, "%.2f", gps.hdop.hdop());
+  if (gps.date.isValid() && gps.time.isValid() && gps.date.year() >= 2020)  // no fix yet = year 2000 zeros
+    gl += snprintf(g + gl, sizeof g - gl, ",%04d-%02d-%02dT%02d:%02d:%02dZ", gps.date.year(), gps.date.month(), gps.date.day(),
+                   gps.time.hour(), gps.time.minute(), gps.time.second());
+  else gl += snprintf(g + gl, sizeof g - gl, ",");
+  if (!isnan(tempC)) snprintf(g + gl, sizeof g - gl, ",%.2f", tempC);
+  else snprintf(g + gl, sizeof g - gl, ",");
+
+  static Sample chunk[32];
+  static char buf[32 * 192];
+  for (;;) {
+    uint32_t n = takeSamples(nextSeq, chunk, 32);
+    if (!n) break;
+    int len = 0;
+    for (uint32_t i = 0; i < n; i++) {
+      const Sample &s = chunk[i];
+      len += snprintf(buf + len, sizeof buf - len, "%lu,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f%s\n", (unsigned long)s.ms,
+                      s.v[0] * ACCEL_SCALE, s.v[1] * ACCEL_SCALE, s.v[2] * ACCEL_SCALE,
+                      s.v[3] * GYRO_SCALE, s.v[4] * GYRO_SCALE, s.v[5] * GYRO_SCALE, g);
+    }
+    nextSeq += n;
+    if (logFile.write((const uint8_t *)buf, len) != (size_t)len) {  // card pulled or full
+      Serial.printf("microSD: write failed, %s closed. Retrying in 5 s.\n", logName);
+      logFile.close();
+      SD.end();
+      return;
+    }
+    logRows += n;
+  }
+  if (millis() - lastFlush >= 1000) {
+    lastFlush = millis();
+    logFile.flush();
   }
 }
 
@@ -305,22 +441,36 @@ void setup() {
     Serial.println("WiFi is OFF (WIFI_ENABLED = false). Run start_usb_dashboard.bat on the laptop.");
     return;
   }
-  WiFi.mode(WIFI_AP);
+  WiFi.mode(WIFI_AP_STA);
+  WiFi.setHostname(HOSTNAME);  // the name shown in the phone's hotspot device list
   WiFi.softAP(AP_SSID, AP_PASS, 6, 0, 4);
   WiFi.setTxPower(WIFI_TX_POWER);
   Serial.printf("WiFi network \"%s\" (password \"%s\") -> open http://%s\n", AP_SSID, AP_PASS,
                 WiFi.softAPIP().toString().c_str());
+  if (HOTSPOT_SSID[0]) {
+    WiFi.setAutoReconnect(true);  // keeps retrying in the background; nothing here blocks
+    WiFi.begin(HOTSPOT_SSID, HOTSPOT_PASS);
+    Serial.printf("Joining hotspot \"%s\" in the background\n", HOTSPOT_SSID);
+  }
+  if (MDNS.begin(HOSTNAME)) MDNS.addService("http", "tcp", 80);
 
   server.on("/", handleRoot);
   server.on("/data", handleData);
-  server.onNotFound([] { server.send(404, "text/plain", "Not found. Open / for the dashboard."); });
+  // Android drops a WiFi with "no internet" and sends traffic over mobile data instead.
+  // Answering its check with 204 marks the network as OK, so the phone stays on it.
+  dns.start(53, "*", WiFi.softAPIP());
+  server.on("/generate_204", [] { server.send(204); });
+  server.on("/gen_204", [] { server.send(204); });
+  server.onNotFound([] { server.sendHeader("Location", "/"); server.send(302); });
   server.begin();
 }
 
 void loop() {
   while (Serial2.available()) gps.encode(Serial2.read());
-  if (WIFI_ENABLED) server.handleClient();
+  if (WIFI_ENABLED) { dns.processNextRequest(); server.handleClient(); }
   serviceUsbStream();
+  serviceTemp();
+  serviceSdLog();
 
   // One status line per second over USB, for checking without WiFi.
   static uint32_t lastPrint = 0;
@@ -335,11 +485,19 @@ void loop() {
       amag = sqrtf((float)s.v[0] * s.v[0] + (float)s.v[1] * s.v[1] + (float)s.v[2] * s.v[2]) * ACCEL_SCALE;
     }
     portEXIT_CRITICAL(&ringMux);
-    Serial.printf("t=%lus samples=%lu mpu=%s |a|=%.2f m/s2 gps_chars=%lu fix=%s sats=%lu in_view=%s clients=%d\n",
+    static bool staWasUp = false;
+    bool staUp = WIFI_ENABLED && WiFi.status() == WL_CONNECTED;
+    if (staUp != staWasUp) {
+      staWasUp = staUp;
+      if (staUp) Serial.printf("Hotspot joined -> open http://%s or http://%s.local\n", WiFi.localIP().toString().c_str(), HOSTNAME);
+      else Serial.println("Hotspot lost - still reachable on CarTelemetry (192.168.4.1)");
+    }
+    Serial.printf("t=%lus samples=%lu mpu=%s |a|=%.2f m/s2 gps_chars=%lu fix=%s sats=%lu in_view=%s clients=%d sd=%s rows=%lu temp=%.2fC\n",
                   (unsigned long)(millis() / 1000), (unsigned long)count, mpuOk ? "ok" : "MISSING", amag,
                   (unsigned long)gps.charsProcessed(), gps.location.isValid() ? "yes" : "no",
                   (unsigned long)gps.satellites.value(), satsInView.isValid() ? satsInView.value() : "?",
-                  WIFI_ENABLED ? WiFi.softAPgetStationNum() : 0);
+                  WIFI_ENABLED ? WiFi.softAPgetStationNum() : 0, logFile ? logName : "NO-CARD",
+                  (unsigned long)logRows, tempC);
   }
   delay(1);
 }

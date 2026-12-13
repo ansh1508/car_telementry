@@ -9,3 +9,6 @@ __pycache__/
 # Arduino / editor leftovers
 build/
 .vscode/
+
+# Hotspot password
+secrets.h

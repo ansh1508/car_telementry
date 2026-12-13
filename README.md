@@ -1,4 +1,4 @@
-# Car telemetry: ESP32 + MPU6050 + GPS
+# Car telemetry: ESP32 + MPU6050 + GPS + temperature probe
 
 When the ESP32 gets power it starts reading the sensors and makes the data available to a live dashboard in one of two ways:
 
@@ -9,10 +9,11 @@ Both modes show the same dashboard.
 
 - **MPU6050:** acceleration and rotation, 100 samples per second
 - **GPS:** position, speed, altitude and satellites, once per second
-- **Dashboard:** live charts, vibration level, jolts, tilt, GPS track, device health
+- **DS18B20 probe:** temperature, once per second, for example taped to the motor
+- **Dashboard:** live charts, vibration level, jolts, tilt, GPS track, temperature, hotspot status
 - **Satellite map:** the path you drove, drawn in yellow on Esri satellite imagery. It needs internet, so it works in USB mode on a laptop; offline (WiFi mode) the plain track shows instead. Drag the map to look around; it follows the car again after 15 s.
 - **Locate the car:** the car is a labelled dot with a circle showing GPS accuracy. **Locate car** jumps back to it, and **Open in Google Maps** gives directions to it. If the GPS loses its fix or the ESP32 goes offline, the dot turns grey and shows when and where it was last seen. That last position is kept in the browser, so it survives a page reload.
-- **Recording:** a button saves every sample to a CSV file on your phone or laptop, with a label such as `normal` or `wheel_weight`
+- **Recording:** every sample is saved to the microSD card automatically from power-on
 
 ## 1. Wiring
 
@@ -26,6 +27,17 @@ Both modes show the same dashboard.
 | GPS | GND | GND |
 | GPS | TX | GPIO16 |
 | GPS | RX | GPIO17 |
+| microSD | VCC | VIN (5V) |
+| microSD | GND | GND |
+| microSD | CS | GPIO5 |
+| microSD | SCK | GPIO18 |
+| microSD | MISO | GPIO19 |
+| microSD | MOSI | GPIO23 |
+| DS18B20 | Red (VCC) | 3V3 |
+| DS18B20 | Black (GND) | GND |
+| DS18B20 | Yellow (DATA) | GPIO4, plus a **4.7 kΩ resistor from yellow to red (3V3)** |
+
+Diagrams: [docs/wiring_diagram.png](docs/wiring_diagram.png) and [docs/breadboard_layout.png](docs/breadboard_layout.png).
 
 Mount the MPU6050 flat and rigidly on the chassis with the Z axis pointing up. If it hangs loose, the readings are mostly noise.
 
@@ -47,7 +59,7 @@ Fixes, in order:
 Arduino IDE:
 1. Open `car_telemetry.ino`.
 2. Board: **ESP32 Dev Module**. Port: the CP210x port (COM5 on this PC).
-3. Library needed: **TinyGPSPlus**, which is already installed. The MPU6050 is read directly, so it needs no library.
+3. Libraries needed: **TinyGPSPlus** and **OneWire**, both already installed. The MPU6050 is read directly, so it needs no library.
 4. Click Upload.
 
 ## 4a. Use it over USB (works now)
@@ -67,17 +79,27 @@ Set `WIFI_ENABLED = true` at the top of `car_telemetry.ino` and upload again. Th
 2. On a phone or laptop, join the WiFi network **`CarTelemetry`** with the password **`car12345`**.
 3. Open **http://192.168.4.1**.
 
+### Satellite map on the phone: use your phone's hotspot
+
+The `CarTelemetry` network has no internet, so on it the map shows only the plain track. To get the satellite map, let the ESP32 join your phone's hotspot:
+
+1. Copy `secrets.example.h` to `secrets.h`, type your hotspot name and password into it, then upload. Git ignores `secrets.h`, so the password stays on your PC.
+2. Turn the phone's hotspot on. Within a few seconds the ESP32 joins it, and `cartelemetry` appears in the hotspot's connected-devices list.
+3. On the same phone, open **http://cartelemetry.local**. If that doesn't load, use the IP address shown for `cartelemetry` in the hotspot's device list, or printed on the Serial Monitor (`Hotspot joined -> open http://...`).
+
+The phone keeps its mobile data, so the satellite map and Google Maps directions work. `CarTelemetry` stays on as a backup: if the hotspot is off, the dashboard is still at http://192.168.4.1. Once connected, the dashboard's **Phone hotspot** tile shows the address.
+
 Notes:
-- Phones warn "this network has no internet". Choose **stay connected**. If the page doesn't load, turn off mobile data.
+- The ESP32 answers Android's internet check, so phones stay on `CarTelemetry` and don't silently switch to mobile data. If an old phone still warns "no internet", choose **stay connected**, or turn off mobile data.
 - A laptop on `CarTelemetry` has no internet while it's connected.
 - The GPS needs open sky. Indoors it shows "no fix". Outdoors the first fix can take a few minutes.
 - Range is about 15–20 m at the low WiFi power set for stability. See settings.
 
 ## 5. Record runs (data for the model later)
 
-Type a label, press **Start recording**, drive, press **Stop recording**, then **Download CSV**. Keep the screen on while recording, because phones slow down background pages.
+With a card in (FAT32, up to 32 GB), the ESP32 logs from the moment it gets power, so switching on the car's battery is enough. Each power-on starts a new file, `log_001.csv`, `log_002.csv`, and so on. The file is saved every second, so switching off loses at most the last second. If the card is missing or pulled out, the ESP32 tries again every 5 seconds. The Serial Monitor status line shows `sd=log_003.csv rows=...`, or `sd=NO-CARD`.
 
-CSV columns: `time_s, ax_ms2, ay_ms2, az_ms2, gx_dps, gy_dps, gz_dps, lat, lon, speed_kmph, sats, gps_fix, label`
+Columns: `ms, ax, ay, az, gx, gy, gz, lat, lon, kmph, alt_m, sats, hdop, utc, temp_c`. That is one row per sample (100 per second). Acceleration is in m/s², rotation is in deg/s, and `ms` is the time since power-on. The GPS columns hold the latest fix and are empty until the GPS has one. `utc` is the GPS date and time. `temp_c` is the probe's latest reading in °C, empty if the probe isn't found. A file grows by about 20–40 MB per hour, so a 16 GB card holds hundreds of hours.
 
 ## Alerts
 
@@ -87,10 +109,13 @@ The dashboard raises a red alert at the top, and puts ⚠ in the browser tab tit
 |---|---|---|
 | Possible accident | Vibration (the Vibration chart) above 3 m/s² | `ACCIDENT_VIB` |
 | Vehicle rolled over | Pitch or roll beyond 60° | `ROLLOVER_DEG` |
-| Sudden speed-up | GPS speed rises more than 15 km/h within 2 s | `SURGE_KMPH`, `SURGE_SECS` |
-| Overspeeding | Over 60 km/h for 5 s without a break | `OVERSPEED_KMPH`, `OVERSPEED_SECS` |
+| Sudden speed-up | GPS speed rises more than 5 km/h within 2 s | `SURGE_KMPH`, `SURGE_SECS` |
+| Hard braking | GPS speed drops more than 5 km/h within 2 s | `BRAKE_KMPH`, `SURGE_SECS` |
+| Overspeeding | Over 10 km/h for 2 s without a break | `OVERSPEED_KMPH`, `OVERSPEED_SECS` |
 
-Each episode raises one alert, which stays until you press **Clear alerts**. Speed alerts need a GPS fix. To demo the speed alerts on foot or with a toy car, lower the limits (for example `OVERSPEED_KMPH=5`). After changing `dashboard.h`, restart `start_usb_dashboard.bat`; for WiFi mode, upload the firmware again.
+The limits are set for the RC car demo. For a real car, use 15 km/h for speed-up and braking, and 60 km/h for 5 s for overspeeding.
+
+Each episode raises one alert, which stays until you press **Clear alerts**. Each new alert also **beeps and vibrates the phone**. Phones only allow this after you've tapped the page once, so tap anywhere after opening the dashboard. Speed alerts need a GPS fix. After changing `dashboard.h`, restart `start_usb_dashboard.bat`; for WiFi mode, upload the firmware again.
 
 ## Settings (top of `car_telemetry.ino`)
 
@@ -98,6 +123,7 @@ Each episode raises one alert, which stays until you press **Clear alerts**. Spe
 |---|---|---|
 | `WIFI_ENABLED` | `false` | the board's power is fixed and you want the WiFi dashboard |
 | `AP_SSID` / `AP_PASS` | `CarTelemetry` / `car12345` | you want a different network name or password (8+ characters) |
+| `HOTSPOT_SSID` / `HOTSPOT_PASS` (in `secrets.h`) | empty (off) | you want the satellite map on your phone (see the WiFi section) |
 | `WIFI_TX_POWER` | `WIFI_POWER_8_5dBm` | power is solid and you want more range: `WIFI_POWER_15dBm` |
 | `GPS_RX_PIN` / `GPS_TX_PIN` | 16 / 17 | the GPS is wired to other pins |
 | `GPS_BAUD` | 9600 | the dashboard says GPS data is unreadable |

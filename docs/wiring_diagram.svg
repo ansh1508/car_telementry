@@ -1,0 +1,200 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1040' viewBox='0 0 1600 1040'>
+<rect width='1600' height='1040' fill='#fff'/>
+<text x='40' y='48' font-family='Segoe UI,Arial,sans-serif' font-size='28' text-anchor='start' font-weight='bold' fill='#222'>Car Telemetry: wiring diagram</text>
+<text x='40' y='76' font-family='Segoe UI,Arial,sans-serif' font-size='16' text-anchor='start' font-weight='normal' fill='#555'>ESP32 DevKit (30-pin) · MPU6050 · GPS NEO-6M · microSD · DS18B20 · LM2596 buck converter</text>
+<rect x='430' y='150' width='220' height='720' rx='10' fill='#e9eef6' stroke='#333' stroke-width='2'/>
+<text x='540.0' y='140' font-family='Segoe UI,Arial,sans-serif' font-size='18' text-anchor='middle' font-weight='bold' fill='#222'>ESP32 DevKit</text>
+<text x='540.0' y='890' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='middle' font-weight='normal' fill='#555'>USB cable at this end</text>
+<circle cx='430' cy='200' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='440' y='205' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>EN</text>
+<circle cx='650' cy='200' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='640' y='205' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>D23</text>
+<circle cx='430' cy='245' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='440' y='250' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>VP</text>
+<circle cx='650' cy='245' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='640' y='250' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>D22</text>
+<circle cx='430' cy='290' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='440' y='295' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>VN</text>
+<circle cx='650' cy='290' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='640' y='295' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='normal' fill='#888'>TX0</text>
+<circle cx='430' cy='335' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='440' y='340' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>D34</text>
+<circle cx='650' cy='335' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='640' y='340' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='normal' fill='#888'>RX0</text>
+<circle cx='430' cy='380' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='440' y='385' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>D35</text>
+<circle cx='650' cy='380' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='640' y='385' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>D21</text>
+<circle cx='430' cy='425' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='440' y='430' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>D32</text>
+<circle cx='650' cy='425' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='640' y='430' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>D19</text>
+<circle cx='430' cy='470' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='440' y='475' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>D33</text>
+<circle cx='650' cy='470' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='640' y='475' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>D18</text>
+<circle cx='430' cy='515' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='440' y='520' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>D25</text>
+<circle cx='650' cy='515' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='640' y='520' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>D5</text>
+<circle cx='430' cy='560' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='440' y='565' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>D26</text>
+<circle cx='650' cy='560' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='640' y='565' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>TX2 (17)</text>
+<circle cx='430' cy='605' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='440' y='610' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>D27</text>
+<circle cx='650' cy='605' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='640' y='610' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>RX2 (16)</text>
+<circle cx='430' cy='650' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='440' y='655' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>D14</text>
+<circle cx='650' cy='650' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='640' y='655' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>D4</text>
+<circle cx='430' cy='695' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='440' y='700' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>D12</text>
+<circle cx='650' cy='695' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='640' y='700' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='normal' fill='#888'>D2</text>
+<circle cx='430' cy='740' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='440' y='745' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>D13</text>
+<circle cx='650' cy='740' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='640' y='745' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='normal' fill='#888'>D15</text>
+<circle cx='430' cy='785' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='440' y='790' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>GND</text>
+<circle cx='650' cy='785' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='640' y='790' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>GND</text>
+<circle cx='430' cy='830' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='440' y='835' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>VIN</text>
+<circle cx='650' cy='830' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='640' y='835' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>3V3</text>
+<rect x='1180' y='130' width='250' height='140' rx='10' fill='#eaf4ea' stroke='#333' stroke-width='2'/>
+<text x='1305.0' y='120' font-family='Segoe UI,Arial,sans-serif' font-size='18' text-anchor='middle' font-weight='bold' fill='#222'>MPU6050</text>
+<text x='1305.0' y='290' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='middle' font-weight='normal' fill='#555'>mount flat &amp; rigid, Z axis up</text>
+<circle cx='1180' cy='155' r='6' fill='#333'/>
+<text x='1192' y='160' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>VCC</text>
+<circle cx='1180' cy='185' r='6' fill='#333'/>
+<text x='1192' y='190' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>GND</text>
+<circle cx='1180' cy='215' r='6' fill='#333'/>
+<text x='1192' y='220' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>SCL</text>
+<circle cx='1180' cy='245' r='6' fill='#333'/>
+<text x='1192' y='250' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>SDA</text>
+<rect x='1180' y='320' width='250' height='200' rx='10' fill='#f3eaf6' stroke='#333' stroke-width='2'/>
+<text x='1305.0' y='310' font-family='Segoe UI,Arial,sans-serif' font-size='18' text-anchor='middle' font-weight='bold' fill='#222'>microSD module</text>
+<text x='1305.0' y='540' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='middle' font-weight='normal' fill='#555'>card: FAT32, max 32 GB</text>
+<circle cx='1180' cy='345' r='6' fill='#333'/>
+<text x='1192' y='350' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>GND</text>
+<circle cx='1180' cy='375' r='6' fill='#333'/>
+<text x='1192' y='380' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>VCC</text>
+<circle cx='1180' cy='405' r='6' fill='#333'/>
+<text x='1192' y='410' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>MISO</text>
+<circle cx='1180' cy='435' r='6' fill='#333'/>
+<text x='1192' y='440' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>MOSI</text>
+<circle cx='1180' cy='465' r='6' fill='#333'/>
+<text x='1192' y='470' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>SCK</text>
+<circle cx='1180' cy='495' r='6' fill='#333'/>
+<text x='1192' y='500' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>CS</text>
+<rect x='1180' y='590' width='250' height='140' rx='10' fill='#eaf2fb' stroke='#333' stroke-width='2'/>
+<text x='1305.0' y='580' font-family='Segoe UI,Arial,sans-serif' font-size='18' text-anchor='middle' font-weight='bold' fill='#222'>GPS NEO-6M</text>
+<text x='1305.0' y='750' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='middle' font-weight='normal' fill='#555'>needs open sky for a fix</text>
+<circle cx='1180' cy='615' r='6' fill='#333'/>
+<text x='1192' y='620' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>VCC</text>
+<circle cx='1180' cy='645' r='6' fill='#333'/>
+<text x='1192' y='650' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>RX</text>
+<circle cx='1180' cy='675' r='6' fill='#333'/>
+<text x='1192' y='680' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>TX</text>
+<circle cx='1180' cy='705' r='6' fill='#333'/>
+<text x='1192' y='710' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>GND</text>
+<rect x='1180' y='805' width='250' height='110' rx='10' fill='#fbf6e6' stroke='#333' stroke-width='2'/>
+<text x='1305.0' y='795' font-family='Segoe UI,Arial,sans-serif' font-size='18' text-anchor='middle' font-weight='bold' fill='#222'>DS18B20 probe</text>
+<text x='1305.0' y='935' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='middle' font-weight='normal' fill='#555'>4.7 kΩ resistor between yellow and red</text>
+<circle cx='1180' cy='830' r='6' fill='#333'/>
+<text x='1192' y='835' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>Red (VCC)</text>
+<circle cx='1180' cy='860' r='6' fill='#333'/>
+<text x='1192' y='865' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>Yellow (DATA)</text>
+<circle cx='1180' cy='890' r='6' fill='#333'/>
+<text x='1192' y='895' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>Black (GND)</text>
+<polyline points='400,925 1090,925 1090,375' fill='none' stroke='#d92d2d' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='430,830 405,830 405,925' fill='none' stroke='#d92d2d' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='405' cy='925' r='5.5' fill='#d92d2d'/>
+<polyline points='1090,375 1180,375' fill='none' stroke='#d92d2d' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='1090' cy='375' r='5.5' fill='#d92d2d'/>
+<polyline points='1090,615 1180,615' fill='none' stroke='#d92d2d' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='1090' cy='615' r='5.5' fill='#d92d2d'/>
+<polyline points='650,830 1115,830 1115,155' fill='none' stroke='#e8890c' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='1115,155 1180,155' fill='none' stroke='#e8890c' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='1115' cy='155' r='5.5' fill='#e8890c'/>
+<polyline points='1115,830 1180,830' fill='none' stroke='#e8890c' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='1115' cy='830' r='5.5' fill='#e8890c'/>
+<polyline points='400,975 1140,975 1140,185' fill='none' stroke='#222' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='650,785 1140,785' fill='none' stroke='#222' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='1140' cy='785' r='5.5' fill='#222'/>
+<polyline points='1140,185 1180,185' fill='none' stroke='#222' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='1140' cy='185' r='5.5' fill='#222'/>
+<polyline points='1140,345 1180,345' fill='none' stroke='#222' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='1140' cy='345' r='5.5' fill='#222'/>
+<polyline points='1140,705 1180,705' fill='none' stroke='#222' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='1140' cy='705' r='5.5' fill='#222'/>
+<polyline points='1140,890 1180,890' fill='none' stroke='#222' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='1140' cy='890' r='5.5' fill='#222'/>
+<polyline points='650,200 700,200 700,435 1180,435' fill='none' stroke='#8e44ad' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='650,245 1030,245 1030,215 1180,215' fill='none' stroke='#1f6fd1' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='650,380 990,380 990,245 1180,245' fill='none' stroke='#1f6fd1' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='650,425 950,425 950,405 1180,405' fill='none' stroke='#8e44ad' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='650,470 910,470 910,465 1180,465' fill='none' stroke='#8e44ad' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='650,515 870,515 870,495 1180,495' fill='none' stroke='#8e44ad' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='650,560 830,560 830,645 1180,645' fill='none' stroke='#1e9e57' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='650,605 790,605 790,675 1180,675' fill='none' stroke='#1e9e57' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='650,650 750,650 750,860 1180,860' fill='none' stroke='#c9a100' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<line x1='1162' y1='830' x2='1162' y2='860' stroke='#c9a100' stroke-width='3'/>
+<rect x='1155' y='829.0' width='14' height='32' fill='#fff' stroke='#333' stroke-width='2'/>
+<circle cx='1162' cy='830' r='5.5' fill='#e8890c'/>
+<circle cx='1162' cy='860' r='5.5' fill='#c9a100'/>
+<rect x='50' y='890' width='130' height='110' rx='10' fill='#f6e9e9' stroke='#333' stroke-width='2'/>
+<text x='115.0' y='880' font-family='Segoe UI,Arial,sans-serif' font-size='18' text-anchor='middle' font-weight='bold' fill='#222'>RC battery</text>
+<text x='115.0' y='1020' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='middle' font-weight='normal' fill='#555'>e.g. 2S LiPo 7.4 V</text>
+<text x='115' y='935' font-family='Segoe UI,Arial,sans-serif' font-size='26' text-anchor='middle' font-weight='bold' fill='#d92d2d'>+</text>
+<text x='115' y='980' font-family='Segoe UI,Arial,sans-serif' font-size='26' text-anchor='middle' font-weight='bold' fill='#222'>−</text>
+<rect x='250' y='890' width='150' height='110' rx='10' fill='#e8f0f7' stroke='#333' stroke-width='2'/>
+<text x='325.0' y='880' font-family='Segoe UI,Arial,sans-serif' font-size='18' text-anchor='middle' font-weight='bold' fill='#222'>LM2596</text>
+<text x='325.0' y='1020' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='middle' font-weight='normal' fill='#555'>set OUT to 5.0 V first!</text>
+<text x='262' y='920' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='start' font-weight='bold' fill='#222'>IN+</text>
+<text x='262' y='980' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='start' font-weight='bold' fill='#222'>IN−</text>
+<text x='388' y='930' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='end' font-weight='bold' fill='#222'>OUT+</text>
+<text x='388' y='980' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='end' font-weight='bold' fill='#222'>OUT−</text>
+<polyline points='180,930 205,930 205,915' fill='none' stroke='#d92d2d' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='205' cy='915' r='4' fill='#333'/><circle cx='235' cy='915' r='4' fill='#333'/>
+<line x1='205' y1='915' x2='232' y2='900' stroke='#333' stroke-width='3'/>
+<text x='220' y='893' font-family='Segoe UI,Arial,sans-serif' font-size='12' text-anchor='middle' font-weight='normal' fill='#555'>switch</text>
+<polyline points='235,915 250,915' fill='none' stroke='#d92d2d' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='180,975 250,975' fill='none' stroke='#222' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='600,925 600,942' fill='none' stroke='#d92d2d' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='600,958 600,975' fill='none' stroke='#222' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/>
+<line x1='582' y1='942' x2='618' y2='942' stroke='#333' stroke-width='4'/>
+<path d='M582,962 Q600,950 618,962' fill='none' stroke='#333' stroke-width='4'/>
+<circle cx='600' cy='925' r='5.5' fill='#d92d2d'/>
+<circle cx='600' cy='975' r='5.5' fill='#222'/>
+<text x='574' y='956' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='end' font-weight='bold' fill='#222'>1000 µF (+ to 5 V)</text>
+<text x='700' y='917' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#d92d2d'>5 V rail</text>
+<text x='700' y='967' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>GND rail (all grounds joined)</text>
+<text x='40' y='130' font-family='Segoe UI,Arial,sans-serif' font-size='17' text-anchor='start' font-weight='bold' fill='#222'>Wire colours</text>
+<line x1='40' y1='153' x2='76' y2='153' stroke='#d92d2d' stroke-width='5'/>
+<text x='86' y='158' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>5 V power</text>
+<line x1='40' y1='179' x2='76' y2='179' stroke='#e8890c' stroke-width='5'/>
+<text x='86' y='184' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>3.3 V power</text>
+<line x1='40' y1='205' x2='76' y2='205' stroke='#222' stroke-width='5'/>
+<text x='86' y='210' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>Ground</text>
+<line x1='40' y1='231' x2='76' y2='231' stroke='#1f6fd1' stroke-width='5'/>
+<text x='86' y='236' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>I2C (MPU6050)</text>
+<line x1='40' y1='257' x2='76' y2='257' stroke='#8e44ad' stroke-width='5'/>
+<text x='86' y='262' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>SPI (microSD)</text>
+<line x1='40' y1='283' x2='76' y2='283' stroke='#1e9e57' stroke-width='5'/>
+<text x='86' y='288' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>Serial (GPS)</text>
+<line x1='40' y1='309' x2='76' y2='309' stroke='#c9a100' stroke-width='5'/>
+<text x='86' y='314' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>1-Wire (DS18B20)</text>
+<text x='40' y='378' font-family='Segoe UI,Arial,sans-serif' font-size='17' text-anchor='start' font-weight='bold' fill='#222'>Rules</text>
+<text x='40' y='404' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>1. Set LM2596 to 5.0 V first.</text>
+<text x='40' y='426' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>2. USB or battery, never both.</text>
+<text x='40' y='448' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>3. MPU6050 and DS18B20</text>
+<text x='40' y='470' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>    on 3.3 V only.</text>
+<text x='40' y='492' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>4. GPS &amp; microSD on 5 V.</text>
+<text x='40' y='514' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>5. Join every ground together.</text>
+<text x='40' y='536' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>6. Dot = joined; crossing = not.</text>
+</svg>
