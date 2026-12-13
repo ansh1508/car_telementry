@@ -61,6 +61,18 @@ All rules and limits are in `engine/config.py`.
 
 The ablation shows the gain comes from **vehicle baselines + persistence + per-signal evidence**, not model complexity. Synthetic data is close to the model's structure, so treat these as an upper bound: real OBD drives are the real test.
 
+## RC car (ESP32 logs)
+The demo car has no OBD port, so `engine/rc_car.py` judges it from the motion and temperature its ESP32 logs to the SD card. It uses the same decisions and persistence ratios as the main engine, on 2-second windows.
+
+1. Copy the `log_0xx.csv` files from the SD card into `logs/`.
+2. Learn normal from healthy runs (2 or more; 5 is better): `python -m tools.rc_car learn logs\log_060.csv logs\log_061.csv`
+3. Check a run: `python -m tools.rc_car check logs\log_070.csv`
+4. Measure how often it is right: list the runs in `logs\runs.csv` (columns `file,label`, where label is `normal` or the fault), then `python -m tools.rc_car evaluate logs\runs.csv` -> `results/rc_car_report.md`
+
+It checks three things: how hard the car shakes, at which frequencies, and how fast it heats up. One outside normal for most of the drive gives **Inspect Soon**, two give **High Priority**, and less than 30 s of driving gives **DATA UNAVAILABLE**.
+
+Drive the normal runs at **different speeds, on the surface used for the tests**. The car only knows the driving it has been shown, so a faster run or a rougher road than it learned looks like a fault.
+
 ## Real car data (OBD-II)
 1. Plug an ELM327 Bluetooth adapter into the car's OBD port. Log drives with **Torque Pro** or **Car Scanner** and export them as CSV into `logs/`.
 2. Check which signals your car gives: `python -m tools.import_obd logs\drive1.csv --vehicle MYCAR`
