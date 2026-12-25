@@ -1,4 +1,4 @@
-"""FastAPI backend for the Vehicle Health Decision Engine.
+"""FastAPI backend for the WrenchWise.
 
 Run from repo root:   uvicorn backend.main:app --reload
 Open:                 http://127.0.0.1:8000
@@ -36,7 +36,7 @@ DEMO_STOPS = {"V01": [(20, 12), (80, 15)], "V06": [(20, 12), (100, 10)], "V11": 
 DEMO_AGGRESSIVE = {"V02", "V06", "V11"}      # drivers who go past the 80 km/h limit
 SORT_KEY = {"High Priority": 5, "Inspect Soon": 4, "DATA UNAVAILABLE": 3, "Monitor": 2, "Continue": 1, "CALIBRATING": 0}
 
-app = FastAPI(title="Vehicle Health Decision Engine", version="0.1")
+app = FastAPI(title="WrenchWise", version="0.1")
 lock = threading.Lock()
 STATE = {"vehicles": {}, "cursor": 0}
 STORE = Store()

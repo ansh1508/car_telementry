@@ -1,4 +1,4 @@
-# Vehicle Health Decision Engine
+# WrenchWise
 
 Turns noisy vehicle telemetry into one explainable decision per vehicle:
 **Continue · Monitor · Inspect Soon · High Priority** (or **DATA UNAVAILABLE**, never "healthy" when data is missing).

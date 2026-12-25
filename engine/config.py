@@ -1,4 +1,4 @@
-"""Central configuration for the Vehicle Health Decision Engine."""
+"""Central configuration for the WrenchWise."""
 
 SAMPLE_SEC = 10                      # one telemetry row every 10 s
 WINDOW = 30                          # 30 samples = 5 min evaluation window

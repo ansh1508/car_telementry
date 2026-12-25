@@ -1,4 +1,4 @@
-# Vehicle Health Decision Engine — Roadmap
+# WrenchWise — Roadmap
 
 **Core hypothesis:** we can turn noisy telemetry into a trustworthy maintenance decision: Continue / Monitor / Inspect Soon / High Priority.
 **Success test:** the engine beats simple threshold alerts on false alerts and detection lead time, and explains why it decided what it did.
