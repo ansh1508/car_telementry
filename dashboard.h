@@ -5,7 +5,7 @@
 const char DASHBOARD_HTML[] PROGMEM = R"rawliteral(<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Car Telemetry</title>
+<title>WrenchWise (Vehicle Health Decision Engine)</title>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--ink:#14171c;--muted:#5d6673;--line:#e1e4e9;--grid:#eceef2;
 --ok:#16794a;--warn:#9a5800;--bad:#c02b2b;--x:#d6453d;--y:#2b8f4d;--z:#2f6fd6;--v:#7a4fd0;--accent:#2f6fd6}
@@ -19,21 +19,32 @@ h1{font-size:17px;margin:0;font-weight:650}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
 .pill.ok .dot{background:var(--ok)} .pill.bad .dot{background:var(--bad)} .pill.bad{color:var(--bad)}
-main{max-width:1100px;margin:0 auto;padding:12px 16px 32px;display:grid;gap:12px}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1620px;margin:0 auto}
+aside{padding:12px 0 12px 16px}
+#cars{display:grid;gap:8px;margin:8px 0}
+.car{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 6px 0 0}
+.car.sel{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+.car .go{flex:1;min-width:0;text-align:left;background:none;border:0;padding:9px 4px 9px 12px;font-weight:400}
+.car .go b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.car .sc{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+.car .rm{background:none;border:0;padding:4px 6px;color:var(--muted);font-weight:400}
+#addForm{display:grid;gap:6px;margin-top:8px}
+#addForm input{font:inherit;width:100%;padding:7px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+main{min-width:0;padding:12px 16px 32px;display:grid;gap:12px}
 #alerts{display:grid;gap:6px}
 #alerts:empty{display:none}
 .alert{padding:8px 12px;border-radius:8px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);font-size:13px}
 .alert.bad{border-left-color:var(--bad)} .alert.info{border-left-color:var(--accent)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
 .lbl{font-size:12px;color:var(--muted)}
 .big{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
 .big small{font-size:13px;font-weight:500;color:var(--muted);margin-left:3px}
 .sub{font-size:12px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .ch-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
-.ch-head b{font-size:13px;font-weight:600}
-.legend{display:flex;gap:10px;font-size:12px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.ch-head b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend{display:flex;white-space:nowrap;gap:10px;font-size:12px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
 .legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
 canvas{display:block;width:100%;height:170px}
 [hidden]{display:none!important}
@@ -43,104 +54,116 @@ canvas{display:block;width:100%;height:170px}
 .locate a{color:var(--accent)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0 0;font-size:13px}
 dt{color:var(--muted)} dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.rec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0;flex:1 1 160px}
 button{font:inherit;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-button.stop{background:var(--bad);border-color:var(--bad);color:#fff}
-button:disabled{opacity:.45;cursor:default}
 .ok{color:var(--ok)} .warn{color:var(--warn)} .badc{color:var(--bad)}
-@media (max-width:760px){.tiles{grid-template-columns:1fr 1fr}.row2{grid-template-columns:1fr}.big{font-size:22px}}
+@media (max-width:900px){.row3{grid-template-columns:1fr}}
+@media (max-width:760px){.shell{grid-template-columns:minmax(0,1fr)}aside{padding:12px 16px 0}#cars{display:flex;overflow-x:auto}.car{flex:0 0 170px}
+.tiles{grid-template-columns:1fr 1fr}.big{font-size:22px}}
 </style></head>
 <body>
 <header>
-  <h1>Car Telemetry</h1>
+  <h1>WrenchWise (Vehicle Health Decision Engine)</h1>
   <span id="conn" class="pill"><span class="dot"></span><span id="connTxt">Connecting…</span></span>
   <span class="meta" id="meta"></span>
   <button id="clearEv" class="stop" hidden onclick="events.length=0">Clear alerts</button>
 </header>
+<div class="shell">
+<aside>
+  <b>My cars</b><div class="sub" id="fleet"></div>
+  <div id="cars"></div>
+  <button id="addBtn" onclick="$('addForm').hidden=!$('addForm').hidden">+ Add car</button>
+  <form id="addForm" class="card" hidden onsubmit="addCar(event)">
+    <label class="lbl">Name <input id="cn" required maxlength="24" placeholder="Car 5"></label>
+    <label class="lbl">Address <input id="ca" placeholder="192.168.43.20" pattern="[A-Za-z0-9.\-]+(:[0-9]{1,5})?" title="An address such as 192.168.43.20, without http://"></label>
+    <div class="sub">Leave the address empty for a demo car.</div>
+    <button>Add</button>
+  </form>
+</aside>
 <main>
   <div id="alerts"></div>
 
   <section class="tiles">
+    <div class="card"><div class="lbl">Vehicle health</div><div class="big" id="hp">–</div><div class="sub" id="hpSub">–</div></div>
     <div class="card"><div class="lbl">Vibration (last 1 s)</div><div class="big" id="vib">–</div><div class="sub" id="vibSub">RMS of acceleration change</div></div>
     <div class="card"><div class="lbl">Peak jolt (last 10 s)</div><div class="big" id="jolt">–</div><div class="sub" id="joltSub">largest deviation from 1 g</div></div>
     <div class="card"><div class="lbl">Tilt</div><div class="big" id="tilt">–</div><div class="sub" id="tiltSub">pitch / roll</div></div>
     <div class="card"><div class="lbl">GPS speed</div><div class="big" id="spd">–</div><div class="sub" id="spdSub">waiting for GPS</div></div>
+    <div class="card"><div class="lbl">Temperature</div><div class="big" id="temp">–</div><div class="sub" id="tempSub">DS18B20 probe</div></div>
+    <div class="card"><div class="lbl">Phone hotspot</div><div class="big" id="hot">–</div><div class="sub" id="hotSub">–</div></div>
   </section>
 
-  <section class="card">
-    <div class="ch-head"><b>Acceleration (m/s²), last 10 s</b>
-      <span class="legend"><span><i style="background:var(--x)"></i>X <span id="lax">–</span></span><span><i style="background:var(--y)"></i>Y <span id="lay">–</span></span><span><i style="background:var(--z)"></i>Z <span id="laz">–</span></span></span></div>
-    <canvas id="cA"></canvas>
-  </section>
-
-  <section class="row2">
+  <section class="row3">
+    <div class="card">
+      <div class="ch-head"><b>Vibration (m/s² RMS), last 2 min</b></div>
+      <canvas id="cV"></canvas>
+    </div>
     <div class="card">
       <div class="ch-head"><b>Rotation (°/s)</b>
         <span class="legend"><span><i style="background:var(--x)"></i>X</span><span><i style="background:var(--y)"></i>Y</span><span><i style="background:var(--z)"></i>Z</span></span></div>
       <canvas id="cG"></canvas>
     </div>
     <div class="card">
-      <div class="ch-head"><b>Vibration (m/s² RMS), last 2 min</b></div>
-      <canvas id="cV"></canvas>
+      <div class="ch-head"><b>Acceleration (m/s²), last 10 s</b>
+        <span class="legend"><span><i style="background:var(--x)"></i>X <span id="lax">–</span></span><span><i style="background:var(--y)"></i>Y <span id="lay">–</span></span><span><i style="background:var(--z)"></i>Z <span id="laz">–</span></span></span></div>
+      <canvas id="cA"></canvas>
     </div>
   </section>
 
-  <section class="row2">
-    <div class="card">
-      <div class="ch-head"><b>GPS</b><span class="legend" id="fixTxt">–</span></div>
-      <div id="map" hidden></div>
-      <div class="locate">
-        <button id="locBtn" hidden>Locate car</button>
-        <a id="gmaps" target="_blank" rel="noopener" hidden>Open in Google Maps</a>
-        <span id="seen" class="sub">Car location unknown: waiting for the first GPS fix</span>
-      </div>
-      <canvas id="track"></canvas>
-      <dl>
-        <dt>Position</dt><dd id="pos">–</dd>
-        <dt>Satellites</dt><dd id="sats">–</dd>
-        <dt>Altitude</dt><dd id="alt">–</dd>
-        <dt>HDOP</dt><dd id="hdop">–</dd>
-        <dt>UTC time</dt><dd id="utc">–</dd>
-      </dl>
+  <section class="card locate">
+    <b>Car</b>
+    <button id="pw" onclick="if(!lastData||!lastData.cfg.carOn||confirm('Turn the car off? The motor stops; steering still works.'))cfg(lastData&&lastData.cfg.carOn?'p0':'p1')">Car</button>
+    <span id="pwSub" class="sub"></span>
+  </section>
+
+  <section class="card locate">
+    <b>Alarms</b>
+    <label>Temperature limit <input id="tl" type="number" min="20" max="120" style="width:64px;font:inherit;padding:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px"> °C</label>
+    <button onclick="if($('tl').checkValidity()&&$('tl').value)cfg('t'+Math.round($('tl').value))">Set</button>
+    <button id="bz" onclick="cfg(lastData&&lastData.cfg.buzzer?'b0':'b1')">Buzzer</button>
+    <button onclick="cfg('x')">Test beep</button>
+    <button onclick="cfg('i'+((lastData?lastData.cfg.buzzerType:0)+1)%3)" title="Press if the buzzer only clicks, or never stops. Beeps three times when right.">Change buzzer type</button>
+  </section>
+
+  <section class="card">
+    <div class="ch-head"><b>GPS</b><span class="legend" id="fixTxt">–</span></div>
+    <div id="map" hidden></div>
+    <div class="locate">
+      <button id="locBtn" hidden>Locate car</button>
+      <a id="gmaps" target="_blank" rel="noopener" hidden>Open in Google Maps</a>
+      <span id="seen" class="sub">Car location unknown: waiting for the first GPS fix</span>
     </div>
-    <div class="card">
-      <div class="ch-head"><b>Record a run</b></div>
-      <div class="sub">Saves every sample (100 per second) with GPS to a CSV file on this device. Keep this screen on while recording.</div>
-      <div class="rec">
-        <input id="label" placeholder="Run label, e.g. normal or wheel_weight" maxlength="40">
-        <button id="recBtn" class="primary">Start recording</button>
-        <button id="dlBtn" disabled>Download CSV</button>
-      </div>
-      <div class="sub" id="recInfo" style="margin-top:8px">Not recording.</div>
-      <div class="ch-head" style="margin-top:14px"><b>Device</b></div>
-      <dl>
-        <dt>Last restart</dt><dd id="rst">–</dd>
-        <dt>MPU6050</dt><dd id="mpu">–</dd>
-        <dt>GPS data</dt><dd id="gpsd">–</dd>
-        <dt>Link</dt><dd id="link">–</dd>
-      </dl>
-    </div>
+    <canvas id="track"></canvas>
+    <dl>
+      <dt>Position</dt><dd id="pos">–</dd>
+      <dt>Satellites</dt><dd id="sats">–</dd>
+      <dt>Altitude</dt><dd id="alt">–</dd>
+      <dt>HDOP</dt><dd id="hdop">–</dd>
+      <dt>UTC time</dt><dd id="utc">–</dd>
+    </dl>
   </section>
 </main>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const G0=9.80665, WIN=10000, VWIN=120000;
-let since=-1, boot=null, as=0, gs=0, dropped=0, restarts=[], lastData=null, dirty=false, pollMs=0;
+let since=-1, boot=null, as=0, gs=0, restarts=[], lastData=null, dirty=false;
 const A={t:[],x:[],y:[],z:[],m:[]}, R={t:[],x:[],y:[],z:[]}, V={t:[],v:[]};
 let track=[], lastGps={lat:null,lon:null,kmph:null,sats:0,fix:false};
 // Last known car position, kept in the browser so it survives a reload or the ESP32 going offline.
 let carPos=null, carSaved=0;
-try{carPos=JSON.parse(localStorage.carPos||'null');}catch(e){}
-let rec=null;
 
-// Event alerts. Tune for the vehicle; lower them to demo with a toy car.
-const ACCIDENT_VIB=3;                       // m/s² on the Vibration chart
-const ROLLOVER_DEG=60;                      // pitch or roll beyond this
-const OVERSPEED_KMPH=60, OVERSPEED_SECS=5;  // over the limit this long, continuously
-const SURGE_KMPH=15, SURGE_SECS=2;          // speed gain within this time = sudden speed-up
-let events=[], eventOn={}, overSince=null, speeds=[];
+// Car 1 is the car this page came from. A car with an address is another real car on the same network; the rest are demo cars.
+let cars=[{id:1,name:'Car 1'},{id:2,name:'Car 2',demo:0},{id:3,name:'Car 3',demo:1},{id:4,name:'Car 4',demo:2}];
+try{const c=JSON.parse(localStorage.cars||'null');if(Array.isArray(c)&&c.length)cars=c;}catch(e){}
+let car=cars[0], gen=0;       // gen changes with the chosen car, so a late answer from the old one is dropped
+const sums={};                // id -> latest {score,cause,kmph,active,ok,n} for the list
+const base=c=>c.addr?'http://'+c.addr:'';
+const posKey=()=>car.id===1?'carPos':'carPos'+car.id;
+function loadPos(){carPos=null;try{carPos=JSON.parse(localStorage[posKey()]||'null');}catch(e){}}
+loadPos();
+
+// Alarms come from the ESP32, which also sounds the buzzer. Its limits are at the top of car_telemetry.ino.
+let events=[], eventSeen=null;
 // GPS track: ignore drift while standing still (NEO-6M error is ~2.5 m per HDOP unit)
 const TRACK_MIN_KMPH=2, TRACK_MIN_STEP_M=3;
 
@@ -153,40 +176,125 @@ function fmt(v,d){return v==null||!isFinite(v)?'–':v.toFixed(d)}
 function trim(o,tmin){let i=0;while(i<o.t.length&&o.t[i]<tmin)i++;if(i)for(const k in o)o[k].splice(0,i);}
 
 async function poll(){
-  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),2500), t0=performance.now();
+  const g=gen;
   try{
-    const r=await fetch('/data?since='+since,{signal:ctl.signal,cache:'no-store'});
-    if(!r.ok)throw new Error('HTTP '+r.status);  // USB bridge says 503 while the ESP32 is unplugged
-    const d=await r.json(); clearTimeout(to); pollMs=performance.now()-t0;
-    onData(d); setConn(true); setTimeout(poll,100);
-  }catch(e){clearTimeout(to); setConn(false); setTimeout(poll,800);}
+    const d=await getData(car,since);
+    if(g===gen){onData(d); setConn(true);}
+    setTimeout(poll,100);
+  }catch(e){if(g===gen){setConn(false);note(car,null);} setTimeout(poll,g===gen?800:0);}
+}
+async function getData(c,from){
+  if(c.demo!=null)return demoData(c,from);
+  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),2500);
+  try{
+    const r=await fetch(base(c)+'/data?since='+from,{signal:ctl.signal,cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);  // the laptop bridge says 503 while it can't reach the ESP32
+    return await r.json();
+  }finally{clearTimeout(to);}
 }
 function setConn(ok){
-  $('conn').className='pill '+(ok?'ok':'bad');
-  $('connTxt').textContent=ok?'Live':'Disconnected – reconnecting…';
+  const demo=car.demo!=null;
+  $('conn').className='pill '+(demo?'':ok?'ok':'bad');
+  $('connTxt').textContent=demo?'Demo data':ok?'Live':'Disconnected – reconnecting…';
+}
+
+// ---- Cars column ----
+function note(c,d){
+  const old=sums[c.id], ev=d&&d.events||[], n=ev.length?ev[ev.length-1].n:0;
+  // The chosen car beeps in checkEvents; the others beep here.
+  if(d&&c!==car&&c.demo==null&&old&&old.boot===d.boot&&n>old.n)alarm();
+  sums[c.id]=d?{ok:true,boot:d.boot,n,score:d.health?d.health.score:null,active:d.active||[],kmph:d.gps.fix?d.gps.kmph:null}:{...old,n:old?old.n:0,ok:false};
+}
+async function sweep(){
+  await Promise.all(cars.filter(c=>c!==car).map(async c=>{try{note(c,await getData(c,2e9));}catch(e){note(c,null);}}));
+  showCars(); setTimeout(sweep,2000);
+}
+const ALARMS={accident:'Accident',rollover:'Rolled over',overspeed:'Too fast',surge:'Harsh speed-up',brake:'Harsh braking',temp:'Too hot',temprise:'Heating fast',health:'Health low'};
+const needsCare=s=>s&&s.ok&&(s.active.length>0||(s.score!=null&&s.score<80));
+function showCars(){
+  const box=$('cars');
+  if(box.children.length!==cars.length||[...box.children].some((e,i)=>+e.dataset.id!==cars[i].id)){
+    box.replaceChildren(...cars.map(c=>{
+      const e=document.createElement('div'); e.dataset.id=c.id;
+      e.innerHTML='<button class="go"><b></b><span class="sub"></span></button><span class="sc"></span>'+(c.id===1?'':'<button class="rm">×</button>');
+      e.querySelector('b').textContent=c.name;
+      e.querySelector('.go').onclick=()=>selectCar(c);
+      const rm=e.querySelector('.rm'); if(rm){rm.title='Remove '+c.name;rm.setAttribute('aria-label',rm.title);rm.onclick=()=>removeCar(c);}
+      return e;
+    }));
+  }
+  cars.forEach((c,i)=>{
+    const e=box.children[i], s=sums[c.id], sub=e.querySelector('.sub'), sc=e.querySelector('.sc');
+    e.className='car'+(c===car?' sel':''); e.querySelector('.go').setAttribute('aria-current',c===car);
+    const state=!s?'Connecting…':!s.ok?'Offline':s.active.length?'⚠ '+(ALARMS[s.active[0]]||s.active[0]):s.kmph!=null?fmt(s.kmph,0)+' km/h':'Online';
+    sub.textContent=(c.demo!=null?'Demo · ':'')+state;
+    sub.style.color=s&&s.ok&&s.active.length?'var(--bad)':'';
+    sc.textContent=s&&s.ok&&s.score!=null?s.score:'–'; sc.title='Health score out of 100';
+    sc.style.color=!s||!s.ok||s.score==null?'var(--muted)':s.score>=80?'var(--ok)':s.score>=50?'var(--warn)':'var(--bad)';
+  });
+  const bad=cars.filter(c=>needsCare(sums[c.id])).length;
+  $('fleet').textContent=cars.length+(cars.length===1?' car':' cars')+' · '+(bad?bad+' need'+(bad===1?'s':'')+' attention':'none need attention');
+}
+function saveCars(){try{localStorage.cars=JSON.stringify(cars);}catch(e){}}
+function selectCar(c){
+  if(c===car)return;
+  car=c; gen++; since=-1; boot=null; lastData=null; eventSeen=null; events=[]; restarts=[]; track=[]; trackVer++;
+  lastGps={lat:null,lon:null,kmph:null,sats:0,fix:false}; carSaved=0; loadPos();
+  for(const o of [A,R,V])for(const k in o)o[k].length=0;
+  if(map){mapDot.remove();mapAcc.remove();mapFollow=true;}
+  $('tl').value=''; $('gmaps').hidden=true; $('seen').textContent='Car location unknown: waiting for the first GPS fix';
+  for(const id of ['hp','vib','jolt','tilt','spd','temp','hot','hpSub','meta','pos','sats','alt','hdop','utc'])$(id).textContent='–';
+  $('hp').style.color=$('temp').style.color=''; $('alerts').innerHTML='';
+  $('conn').className='pill'; $('connTxt').textContent='Connecting…'; dirty=true; showCars();
+}
+function addCar(e){
+  e.preventDefault();
+  const c={id:Date.now(),name:$('cn').value.trim(),addr:$('ca').value.trim()};
+  if(!c.name)return;
+  if(!c.addr){delete c.addr;c.demo=cars.length%3;}
+  cars.push(c); saveCars(); $('addForm').reset(); $('addForm').hidden=true; selectCar(c);
+}
+function removeCar(c){
+  if(!confirm('Remove '+c.name+' from the list?'))return;
+  cars=cars.filter(x=>x!==c); saveCars(); if(car===c)selectCar(cars[0]); showCars();
+}
+
+// Made-up car in the ESP32's own format. Type 0 = healthy, 1 = motor too hot, 2 = wheel out of balance.
+const demoCfg={};
+function demoData(c,from){
+  const start=Date.now()-Date.now()%1e8, up=Date.now()-start, count=Math.floor(up/10);
+  const cf=demoCfg[c.id]||(demoCfg[c.id]={tempLimit:50,buzzer:true,buzzerType:0,carOn:true,rx:true});
+  const as=0.0011971, gs=0.01526718, t=up/1000, a=t/20+c.id%7, on=cf.carOn, n=v=>(Math.random()-.5)*v;
+  const shake=on?[0.5,0.7,2.4][c.demo]:0.03, temp=on?[33,56,38][c.demo]+Math.sin(t/9):27;
+  const first=from<0||from+1>count?count-100:Math.max(from+1,count-250), s=[];
+  for(let i=first;i<count;i++){const w=shake*Math.sin(i*0.5);
+    s.push([i*10,(n(shake)+w*.3)/as,(n(shake)+w*.5)/as,(9.81+n(shake)+w)/as,n(on?8:.4)/gs,n(on?8:.4)/gs,(on?18*Math.cos(a):0)/gs+n(on?8:.4)/gs]);}
+  const hot=temp>=cf.tempLimit, score=[96,58,43][c.demo], at=c.id%5*.004;
+  const active=[...(hot?['temp']:[]),...(score<50?['health']:[])];
+  const events=active.map((k,i)=>({n:i+1,t:up,k,m:k==='temp'?'Too hot: '+temp.toFixed(1)+' C (limit '+cf.tempLimit+' C)':'Vehicle health low: '+score+'/100, wheel out of balance'}));
+  return {link:'demo',sta:null,tempC:temp,boot:c.id,up,rst:'power-on',resets:0,hz:100,mpu:true,as,gs,cfg:cf,active,events,s0:first,s,
+    gps:{chars:9999,good:99,bad:0,fix:true,lat:28.6129+at+.0006*Math.sin(a),lon:77.2295+at+.0009*Math.cos(a),kmph:on?7+Math.sin(a*2):0,alt:216,sats:9,inView:12,hdop:.9,utc:new Date().toISOString().slice(11,19)},
+    health:{score,cause:['','Motor overheating','Wheel out of balance'][c.demo]}};
 }
 
 function onData(d){
   if(boot!==null&&d.boot!==boot){
     restarts.push({at:new Date().toLocaleTimeString(),why:d.rst});
     for(const o of [A,R,V])for(const k in o)o[k].length=0;
-    if(rec&&!rec.stopped)rec.reboot=true;
-    speeds.length=0; overSince=null;  // the ESP32's clock restarted
+    eventSeen=0;
   }
   boot=d.boot; as=d.as; gs=d.gs;
-  if(d.gap&&since>=0)dropped+=Math.max(0,d.s0-(since+1));
   const g=d.gps;
   lastGps={lat:g.lat,lon:g.lon,kmph:g.kmph,sats:g.sats,fix:g.fix};
   if(g.fix&&g.lat!=null){
     carPos={lat:g.lat,lon:g.lon,hdop:g.hdop,t:Date.now()};
-    if(carPos.t-carSaved>5000){carSaved=carPos.t;try{localStorage.carPos=JSON.stringify(carPos);}catch(e){}}
+    if(carPos.t-carSaved>5000){carSaved=carPos.t;if(car.demo==null)try{localStorage[posKey()]=JSON.stringify(carPos);}catch(e){}}
   }
   for(let i=0;i<d.s.length;i++){
     const s=d.s[i], t=s[0];
     const ax=s[1]*as, ay=s[2]*as, az=s[3]*as, gx=s[4]*gs, gy=s[5]*gs, gz=s[6]*gs;
     A.t.push(t);A.x.push(ax);A.y.push(ay);A.z.push(az);A.m.push(Math.hypot(ax,ay,az));
     R.t.push(t);R.x.push(gx);R.y.push(gy);R.z.push(gz);
-    if(rec&&!rec.stopped)addRow(t,ax,ay,az,gx,gy,gz);
   }
   if(d.s.length)since=d.s0+d.s.length-1;
   const tEnd=A.t.length?A.t[A.t.length-1]:0;
@@ -198,28 +306,32 @@ function onData(d){
     const moving=g.kmph!=null&&g.kmph>=TRACK_MIN_KMPH;
     if(!p||(moving&&step>=Math.max(TRACK_MIN_STEP_M,2.5*(g.hdop||1)))){track.push([g.lat,g.lon]);trackVer++;if(track.length>3000)track.shift();}
   }
-  lastData=d; checkEvents(updateStats(tEnd),d); updateText(d); dirty=true;
+  lastData=d; note(car,d); showCars(); updateStats(tEnd); checkEvents(d); updateText(d); dirty=true;
 }
 
-// Logs an event once each time its condition turns on, so one long episode is one alert.
-function raise(key,on,msg){
-  if(on&&!eventOn[key]){events.unshift(new Date().toLocaleTimeString()+' · '+msg);events.length=Math.min(events.length,10);}
-  eventOn[key]=on;
+// Beep + vibrate on each new alert. Phones only allow sound/vibration after the page has been tapped once.
+let actx=null;
+addEventListener('pointerdown',()=>{if(!actx)try{actx=new AudioContext();}catch(e){} else actx.resume();});
+function alarm(){
+  try{navigator.vibrate&&navigator.vibrate([400,150,400]);}catch(e){}
+  if(!actx)return;
+  for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*0.25;
+    o.frequency.value=880;g.gain.setValueAtTime(0.3,t);g.gain.setValueAtTime(0,t+0.15);
+    o.connect(g).connect(actx.destination);o.start(t);o.stop(t+0.16);}
 }
-function checkEvents(m,d){
-  if(m){
-    raise('accident',m.vib>ACCIDENT_VIB,'Possible accident: vibration '+fmt(m.vib,1)+' m/s² (limit '+ACCIDENT_VIB+')');
-    raise('rollover',Math.abs(m.pitch)>ROLLOVER_DEG||Math.abs(m.roll)>ROLLOVER_DEG,
-      'Vehicle rolled over: pitch '+fmt(m.pitch,0)+'°, roll '+fmt(m.roll,0)+'°');
-  }
-  const g=d.gps, v=g.fix?g.kmph:null, t=d.up;
-  if(v==null){speeds.length=0;overSince=null;eventOn.surge=eventOn.overspeed=false;return;}
-  speeds.push([t,v]); while(speeds[0][0]<t-SURGE_SECS*1000)speeds.shift();
-  const gain=v-Math.min(...speeds.map(p=>p[1]));
-  raise('surge',gain>SURGE_KMPH,'Sudden speed-up: +'+fmt(gain,0)+' km/h in '+SURGE_SECS+' s, now '+fmt(v,0)+' km/h');
-  if(v>OVERSPEED_KMPH)overSince??=t; else overSince=null;
-  raise('overspeed',overSince!=null&&t-overSince>=OVERSPEED_SECS*1000,
-    'Overspeeding: '+fmt(v,0)+' km/h for over '+OVERSPEED_SECS+' s (limit '+OVERSPEED_KMPH+' km/h)');
+function checkEvents(d){
+  if(!d.events)return;
+  const fresh=d.events.filter(e=>e.n>(eventSeen||0));
+  for(const e of fresh)events.unshift(new Date(Date.now()-(d.up-e.t)).toLocaleTimeString()+' · '+e.m);
+  events.length=Math.min(events.length,10);
+  if(fresh.length&&eventSeen!==null)alarm();  // no noise for old alarms when the page has just opened
+  eventSeen=d.events.length?d.events[d.events.length-1].n:0;
+}
+async function cfg(c){
+  if(car.demo!=null){const f=demoCfg[car.id];
+    if(c[0]==='t')f.tempLimit=+c.slice(1); else if(c[0]==='b')f.buzzer=c==='b1'; else if(c[0]==='i')f.buzzerType=+c[1]; else if(c[0]==='p')f.carOn=c==='p1';
+    return;}
+  try{await fetch(base(car)+'/config?c='+c,{method:'POST'});}catch(e){}
 }
 
 function updateStats(tEnd){
@@ -238,14 +350,32 @@ function updateStats(tEnd){
   const pitch=Math.atan2(-sx,Math.hypot(sy,sz))*180/Math.PI, roll=Math.atan2(sy,sz)*180/Math.PI;
   $('tilt').innerHTML=fmt(pitch,0)+'° / '+fmt(roll,0)+'°';
   $('lax').textContent=fmt(A.x[n-1],2); $('lay').textContent=fmt(A.y[n-1],2); $('laz').textContent=fmt(A.z[n-1],2);
-  return {vib,pitch,roll};
 }
 
 function updateText(d){
   const g=d.gps, up=Math.floor(d.up/1000);
   const gpsData=g.good>0||g.chars>=200;  // a few stray bytes on an unplugged wire don't count
-  $('meta').textContent='up '+Math.floor(up/60)+'m '+(up%60)+'s · '+d.hz+' Hz · '+(d.link==='usb'?'USB cable':d.clients+' connected');
+  $('meta').textContent='up '+Math.floor(up/60)+'m '+(up%60)+'s · '+d.hz+' Hz · '+(d.link==='usb'?'USB cable':d.link==='demo'?'made-up data':'WiFi');
   $('spd').innerHTML=g.kmph!=null&&g.fix?fmt(g.kmph,1)+'<small>km/h</small>':'–';
+  $('temp').innerHTML=d.tempC!=null?fmt(d.tempC,1)+'<small>°C</small>':'–';
+  $('tempSub').textContent=d.tempC!=null?'DS18B20 probe':'probe not found (D4, 4.7 kΩ)';
+  const h=d.health;
+  if(h){
+    const p=h.score;
+    $('hp').innerHTML=p!=null?p+'<small>/100</small>':'–';
+    $('hp').style.color=p==null?'':p>=80?'var(--ok)':p>=50?'var(--warn)':'var(--bad)';
+    $('hpSub').textContent=p==null?'drive for 10 s to get a score':p>=80?'Good':(p>=50?'Check soon: ':'Needs repair: ')+h.cause;
+    $('temp').style.color=d.active.includes('temp')||d.active.includes('temprise')?'var(--bad)':'';
+    if(d.tempC!=null)$('tempSub').textContent='alarm at '+d.cfg.tempLimit+' °C';
+    $('bz').textContent='Buzzer: '+(d.cfg.buzzer?'on':'off');
+    $('pw').textContent=d.cfg.carOn?'Car is ON: turn off':'Car is OFF: turn on';
+    $('pwSub').textContent=d.cfg.rx?'':'No signal from the RC receiver: the motor stays stopped';
+    if(document.activeElement!==$('tl')&&!$('tl').value)$('tl').value=d.cfg.tempLimit;
+  }
+  $('hot').textContent=d.sta?'Connected':'Not connected';
+  $('hot').style.color=d.sta?'#22c55e':'';
+  if(d.link==='demo')$('hot').textContent='–';
+  $('hotSub').textContent=d.link==='demo'?'demo car':d.sta?'at http://'+d.sta:'backup: CarTelemetry, 192.168.4.1';
   $('spdSub').textContent=g.fix?'GPS fix · '+g.sats+' satellites':(gpsData?'no fix yet':'no GPS data');
   $('fixTxt').innerHTML=g.fix?'<span class="ok">● Fix</span>':(gpsData?'<span class="warn">● No fix</span>':'<span class="badc">● No data</span>');
   $('pos').textContent=g.fix?g.lat.toFixed(6)+', '+g.lon.toFixed(6):carPos?carPos.lat.toFixed(6)+', '+carPos.lon.toFixed(6)+' (last known)':'–';
@@ -253,14 +383,11 @@ function updateText(d){
   $('alt').textContent=g.alt!=null?g.alt.toFixed(1)+' m':'–';
   $('hdop').textContent=g.hdop!=null?g.hdop.toFixed(2)+(g.hdop<2?' (good)':g.hdop<5?' (ok)':' (poor)'):'–';
   $('utc').textContent=g.utc&&g.utc!=='00:00:00'?g.utc:'–';
-  $('rst').innerHTML=(d.rst==='brownout'?'<span class="badc">brownout (power dip)</span>':d.rst)+(d.resets?' · '+d.resets+' resets since power-on':'');
-  $('mpu').textContent=d.mpu?'OK at 0x'+d.mpuAddr.toString(16)+' (id 0x'+d.whoami.toString(16)+')'+(d.mpuErr?' · '+d.mpuErr+' read errors':''):'not responding';
-  $('gpsd').textContent=g.chars+' chars · '+g.good+' good / '+g.bad+' bad sentences';
-  $('link').textContent=(d.link==='usb'?'USB · ':'WiFi · ')+Math.round(pollMs)+' ms per update · '+(dropped+(d.usbDropped||0))+' samples dropped · '+Math.round(d.heap/1024)+' KB free';
 
   const al=events.map(e=>['bad','⚠ '+e]);
+  if(d.link==='demo')al.unshift(['info','Demo car: this data is made up, to show how several cars look together.']);
   $('clearEv').hidden=!events.length;
-  document.title=(events.length?'⚠ ':'')+'Car Telemetry';
+  document.title=(events.length?'⚠ ':'')+'WrenchWise (Vehicle Health Decision Engine)';
   if(d.rst==='brownout'||d.resets>0)al.push(['bad','The ESP32 restarted '+(d.resets||1)+'× since power-on (last reason: '+d.rst+'). '+
     (d.rst==='brownout'?'Its power supply is dipping: use a short, thick USB cable or a power bank, and power the GPS from 5V/VIN instead of 3V3.':'Check the USB serial output for details.')]);
   if(!d.mpu)al.push(['bad','MPU6050 is not responding. Check SDA → GPIO21, SCL → GPIO22, VCC → 3V3, GND → GND.']);
@@ -378,43 +505,7 @@ function draw(){
 }
 addEventListener('resize',()=>dirty=true);
 
-// ---- recording ----
-function addRow(t,ax,ay,az,gx,gy,gz){
-  if(rec.t0==null||rec.reboot){rec.shift=rec.rows.length?rec.lastT+0.01:0;rec.t0=t;rec.reboot=false;}
-  const ts=(t-rec.t0)/1000+rec.shift; rec.lastT=ts;
-  const p=lastGps;
-  rec.rows.push([ts.toFixed(3),ax.toFixed(3),ay.toFixed(3),az.toFixed(3),gx.toFixed(2),gy.toFixed(2),gz.toFixed(2),
-    p.fix&&p.lat!=null?p.lat.toFixed(6):'',p.fix&&p.lon!=null?p.lon.toFixed(6):'',p.kmph!=null&&p.fix?p.kmph.toFixed(2):'',p.sats,p.fix?1:0,rec.label].join(','));
-}
-function recUi(){
-  const b=$('recBtn');
-  if(rec&&!rec.stopped){b.textContent='Stop recording';b.className='stop';}else{b.textContent='Start recording';b.className='primary';}
-  $('dlBtn').disabled=!(rec&&rec.rows.length);
-  if(!rec){$('recInfo').textContent='Not recording.';return;}
-  const s=rec.lastT||0;
-  $('recInfo').textContent=(rec.stopped?'Stopped. ':'● Recording "'+rec.label+'" · ')+Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')+
-    ' · '+rec.rows.length.toLocaleString()+' rows'+(rec.stopped&&!rec.saved?' · not downloaded yet':rec.saved?' · downloaded':'');
-}
-$('recBtn').onclick=()=>{
-  if(rec&&!rec.stopped){rec.stopped=true;recUi();return;}
-  if(rec&&rec.rows.length&&!rec.saved&&!confirm('The last recording was not downloaded. Discard it?'))return;
-  const label=($('label').value.trim()||'run').replace(/[^\w-]+/g,'_');
-  rec={label,rows:[],t0:null,shift:0,lastT:0,start:new Date(),stopped:false,saved:false};
-  recUi();
-};
-$('dlBtn').onclick=()=>{
-  if(!rec||!rec.rows.length)return;
-  const head='time_s,ax_ms2,ay_ms2,az_ms2,gx_dps,gy_dps,gz_dps,lat,lon,speed_kmph,sats,gps_fix,label\n';
-  const blob=new Blob([head+rec.rows.join('\n')+'\n'],{type:'text/csv'});
-  const d=rec.start, p=n=>String(n).padStart(2,'0');
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download='run_'+rec.label+'_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.csv';
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  rec.saved=true; recUi();
-};
-setInterval(()=>{if(rec)recUi();},500);
-
-poll(); requestAnimationFrame(draw); loadMap();
+showCars(); poll(); sweep(); requestAnimationFrame(draw); loadMap();
 </script>
 </body></html>
 )rawliteral";
