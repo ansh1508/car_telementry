@@ -1,6 +1,6 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='1720' height='1290' viewBox='0 0 1720 1290'>
 <rect width='1720' height='1290' fill='#fff'/>
-<text x='40' y='48' font-family='Segoe UI,Arial,sans-serif' font-size='28' text-anchor='start' font-weight='bold' fill='#222'>Car Telemetry: breadboard layout</text>
+<text x='40' y='48' font-family='Segoe UI,Arial,sans-serif' font-size='28' text-anchor='start' font-weight='bold' fill='#222'>WrenchWise: breadboard layout</text>
 <text x='40' y='76' font-family='Segoe UI,Arial,sans-serif' font-size='16' text-anchor='start' font-weight='normal' fill='#555'>Two breadboards side by side · ESP32 bridges the gap (it is too wide for one board) · all ground rails joined</text>
 <rect x='380' y='420' width='877' height='256' rx='8' fill='#f4f1ea' stroke='#b9b2a3' stroke-width='2'/>
 <rect x='399' y='437' width='6' height='6' fill='#555'/>
@@ -1491,4 +1491,27 @@
 <text x='40' y='675' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='start' font-weight='normal' fill='#222'>Set the LM2596 to 5.0 V</text>
 <text x='40' y='696' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='start' font-weight='normal' fill='#222'>before plugging it in.</text>
 <text x='40' y='717' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='start' font-weight='normal' fill='#222'>USB or battery, never both.</text>
+<!-- BUZZER -->
+<path d='M810,864 C815,1000 985,930 985,1050 L985,1070' fill='none' stroke='#0005' stroke-width='8' stroke-linecap='round'/><path d='M810,864 C815,1000 985,930 985,1050 L985,1070' fill='none' stroke='#d6338a' stroke-width='6' stroke-linecap='round'/>
+<path d='M985,1070 V1145' stroke='#999' stroke-width='3'/>
+<rect x='975' y='1082' width='20' height='44' rx='7' fill='#d9b779' stroke='#7a6030'/>
+<path d='M975,1090 h20' stroke='#7a4a1e' stroke-width='4'/><path d='M975,1099 h20' stroke='#111' stroke-width='4'/><path d='M975,1108 h20' stroke='#7a4a1e' stroke-width='4'/><path d='M975,1119 h20' stroke='#c9a227' stroke-width='3'/>
+<text x='966' y='1109' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='end' font-weight='bold' fill='#222'>100 Ω</text>
+<path d='M985,1145 C985,1175 1031,1150 1031,1172' fill='none' stroke='#0005' stroke-width='8' stroke-linecap='round'/><path d='M985,1145 C985,1175 1031,1150 1031,1172' fill='none' stroke='#d6338a' stroke-width='6' stroke-linecap='round'/>
+<path d='M1116,1032 C1116,1100 1077,1100 1077,1172' fill='none' stroke='#0005' stroke-width='8' stroke-linecap='round'/><path d='M1116,1032 C1116,1100 1077,1100 1077,1172' fill='none' stroke='#222' stroke-width='6' stroke-linecap='round'/>
+<path d='M1031,1172 V1190 M1077,1172 V1190' stroke='#999' stroke-width='4'/>
+<circle cx='1054' cy='1222' r='38' fill='#1c1c1c' stroke='#000' stroke-width='2'/><circle cx='1054' cy='1222' r='7' fill='#555'/>
+<text x='1030' y='1216' font-family='Segoe UI,Arial,sans-serif' font-size='18' text-anchor='middle' font-weight='bold' fill='#fff'>+</text>
+<text x='1078' y='1216' font-family='Segoe UI,Arial,sans-serif' font-size='18' text-anchor='middle' font-weight='bold' fill='#fff'>−</text>
+<circle cx='810' cy='864' r='5' fill='#d6338a' stroke='#222' stroke-width='1.5'/>
+<circle cx='985' cy='1070' r='5' fill='#d6338a' stroke='#222' stroke-width='1.5'/>
+<circle cx='985' cy='1145' r='5' fill='#d6338a' stroke='#222' stroke-width='1.5'/>
+<circle cx='1031' cy='1172' r='5' fill='#d6338a' stroke='#222' stroke-width='1.5'/>
+<circle cx='1077' cy='1172' r='5' fill='#222' stroke='#222' stroke-width='1.5'/>
+<circle cx='1116' cy='1032' r='5' fill='#222' stroke='#222' stroke-width='1.5'/>
+<text x='1106' y='1205' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>Buzzer (2 legs)</text>
+<text x='1106' y='1225' font-family='Segoe UI,Arial,sans-serif' font-size='12' text-anchor='start' font-weight='normal' fill='#555'>D27 → 100 Ω → long leg (+)</text>
+<text x='1106' y='1242' font-family='Segoe UI,Arial,sans-serif' font-size='12' text-anchor='start' font-weight='normal' fill='#555'>short leg (−) → GND rail</text>
+<line x1='40' y1='331' x2='76' y2='331' stroke='#d6338a' stroke-width='6' stroke-linecap='round'/>
+<text x='84' y='336' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>Signal · buzzer</text>
 </svg>

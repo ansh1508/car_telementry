@@ -1,7 +1,7 @@
-<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1040' viewBox='0 0 1600 1040'>
-<rect width='1600' height='1040' fill='#fff'/>
-<text x='40' y='48' font-family='Segoe UI,Arial,sans-serif' font-size='28' text-anchor='start' font-weight='bold' fill='#222'>Car Telemetry: wiring diagram</text>
-<text x='40' y='76' font-family='Segoe UI,Arial,sans-serif' font-size='16' text-anchor='start' font-weight='normal' fill='#555'>ESP32 DevKit (30-pin) · MPU6050 · GPS NEO-6M · microSD · DS18B20 · LM2596 buck converter</text>
+<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1150' viewBox='0 0 1600 1150'>
+<rect width='1600' height='1150' fill='#fff'/>
+<text x='40' y='48' font-family='Segoe UI,Arial,sans-serif' font-size='28' text-anchor='start' font-weight='bold' fill='#222'>WrenchWise: wiring diagram</text>
+<text x='40' y='76' font-family='Segoe UI,Arial,sans-serif' font-size='16' text-anchor='start' font-weight='normal' fill='#555'>ESP32 DevKit (30-pin) · MPU6050 · GPS NEO-6M · microSD · DS18B20 · buzzer · RC receiver/ESC (car on/off) · LM2596 buck converter</text>
 <rect x='430' y='150' width='220' height='720' rx='10' fill='#e9eef6' stroke='#333' stroke-width='2'/>
 <text x='540.0' y='140' font-family='Segoe UI,Arial,sans-serif' font-size='18' text-anchor='middle' font-weight='bold' fill='#222'>ESP32 DevKit</text>
 <text x='540.0' y='890' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='middle' font-weight='normal' fill='#555'>USB cable at this end</text>
@@ -33,16 +33,16 @@
 <text x='440' y='475' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>D33</text>
 <circle cx='650' cy='470' r='6' fill='#333' stroke='#333' stroke-width='2'/>
 <text x='640' y='475' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>D18</text>
-<circle cx='430' cy='515' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
-<text x='440' y='520' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>D25</text>
+<circle cx='430' cy='515' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='440' y='520' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>D25</text>
 <circle cx='650' cy='515' r='6' fill='#333' stroke='#333' stroke-width='2'/>
 <text x='640' y='520' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>D5</text>
-<circle cx='430' cy='560' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
-<text x='440' y='565' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>D26</text>
+<circle cx='430' cy='560' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='440' y='565' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>D26</text>
 <circle cx='650' cy='560' r='6' fill='#333' stroke='#333' stroke-width='2'/>
 <text x='640' y='565' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>TX2 (17)</text>
-<circle cx='430' cy='605' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
-<text x='440' y='610' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#888'>D27</text>
+<circle cx='430' cy='605' r='6' fill='#333' stroke='#333' stroke-width='2'/>
+<text x='440' y='610' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>D27</text>
 <circle cx='650' cy='605' r='6' fill='#333' stroke='#333' stroke-width='2'/>
 <text x='640' y='610' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>RX2 (16)</text>
 <circle cx='430' cy='650' r='6' fill='#fff' stroke='#333' stroke-width='2'/>
@@ -135,7 +135,7 @@
 <polyline points='1140,890 1180,890' fill='none' stroke='#222' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
 <circle cx='1140' cy='890' r='5.5' fill='#222'/>
 <polyline points='650,200 700,200 700,435 1180,435' fill='none' stroke='#8e44ad' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
-<polyline points='650,245 1030,245 1030,215 1180,215' fill='none' stroke='#1f6fd1' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='650,245 960,245 960,215 1180,215' fill='none' stroke='#1f6fd1' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
 <polyline points='650,380 990,380 990,245 1180,245' fill='none' stroke='#1f6fd1' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
 <polyline points='650,425 950,425 950,405 1180,405' fill='none' stroke='#8e44ad' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
 <polyline points='650,470 910,470 910,465 1180,465' fill='none' stroke='#8e44ad' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
@@ -189,12 +189,45 @@
 <text x='86' y='288' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>Serial (GPS)</text>
 <line x1='40' y1='309' x2='76' y2='309' stroke='#c9a100' stroke-width='5'/>
 <text x='86' y='314' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>1-Wire (DS18B20)</text>
-<text x='40' y='378' font-family='Segoe UI,Arial,sans-serif' font-size='17' text-anchor='start' font-weight='bold' fill='#222'>Rules</text>
-<text x='40' y='404' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>1. Set LM2596 to 5.0 V first.</text>
-<text x='40' y='426' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>2. USB or battery, never both.</text>
-<text x='40' y='448' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>3. MPU6050 and DS18B20</text>
-<text x='40' y='470' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>    on 3.3 V only.</text>
-<text x='40' y='492' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>4. GPS &amp; microSD on 5 V.</text>
-<text x='40' y='514' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>5. Join every ground together.</text>
-<text x='40' y='536' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>6. Dot = joined; crossing = not.</text>
+<text x='40' y='402' font-family='Segoe UI,Arial,sans-serif' font-size='17' text-anchor='start' font-weight='bold' fill='#222'>Rules</text>
+<text x='40' y='428' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>1. Set LM2596 to 5.0 V first.</text>
+<text x='40' y='450' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>2. USB or battery, never both.</text>
+<text x='40' y='472' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>3. MPU6050 and DS18B20</text>
+<text x='40' y='494' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>    on 3.3 V only.</text>
+<text x='40' y='516' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>4. GPS &amp; microSD on 5 V.</text>
+<text x='40' y='538' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>5. Join every ground together.</text>
+<text x='40' y='560' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>6. Dot = joined; crossing = not.</text>
+<!-- BUZZER -->
+<rect x='1180' y='985' width='250' height='110' rx='10' fill='#fbeaf3' stroke='#333' stroke-width='2'/>
+<text x='1305' y='975' font-family='Segoe UI,Arial,sans-serif' font-size='18' text-anchor='middle' font-weight='bold' fill='#222'>Buzzer (2 legs)</text>
+<text x='1305' y='1115' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='middle' font-weight='normal' fill='#555'>resistor needed: never wire a leg straight to D27</text>
+<polyline points='1140,975 1140,1065 1180,1065' fill='none' stroke='#222' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='1140' cy='975' r='5.5' fill='#222'/>
+<polyline points='430,605 418,605 418,1020 1180,1020' fill='none' stroke='#d6338a' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<rect x='860' y='1010' width='70' height='20' fill='#fff' stroke='#333' stroke-width='2'/>
+<text x='895' y='1052' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='middle' font-weight='bold' fill='#222'>100 Ω resistor (up to 220 Ω)</text>
+<circle cx='1180' cy='1020' r='6' fill='#333'/>
+<text x='1192' y='1025' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>+  (long leg)</text>
+<circle cx='1180' cy='1065' r='6' fill='#333'/>
+<text x='1192' y='1070' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>−  (short leg)</text>
+<line x1='40' y1='335' x2='76' y2='335' stroke='#d6338a' stroke-width='5'/>
+<text x='86' y='340' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>Buzzer signal</text>
+<!-- CAR ON/OFF: ESP32 between receiver throttle and ESC -->
+<rect x='60' y='575' width='240' height='115' rx='10' fill='#e6f5f3' stroke='#333' stroke-width='2'/>
+<text x='180' y='598' font-family='Segoe UI,Arial,sans-serif' font-size='17' text-anchor='middle' font-weight='bold' fill='#222'>RC receiver</text>
+<text x='180' y='618' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='middle' font-weight='normal' fill='#222'>throttle channel (CH2)</text>
+<circle cx='300' cy='640' r='6' fill='#333'/><text x='290' y='645' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>S (signal)</text>
+<circle cx='300' cy='670' r='6' fill='#333'/><text x='290' y='675' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>− (GND)</text>
+<rect x='60' y='720' width='240' height='135' rx='10' fill='#f5eee3' stroke='#333' stroke-width='2'/>
+<text x='180' y='743' font-family='Segoe UI,Arial,sans-serif' font-size='17' text-anchor='middle' font-weight='bold' fill='#222'>Motor ESC's lead</text>
+<circle cx='300' cy='775' r='6' fill='#333'/><text x='290' y='780' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='end' font-weight='bold' fill='#222'>white = signal</text>
+<text x='72' y='808' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='start' font-weight='normal' fill='#222'>red + black: keep plugged</text>
+<text x='72' y='826' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='start' font-weight='normal' fill='#222'>into receiver CH2 + and −</text>
+<text x='72' y='844' font-family='Segoe UI,Arial,sans-serif' font-size='13' text-anchor='start' font-weight='normal' fill='#555'>(use 3 jumper wires)</text>
+<polyline points='300,640 370,640 370,515 430,515' fill='none' stroke='#0e9488' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='300,775 390,775 390,560 430,560' fill='none' stroke='#8a5a00' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<polyline points='300,670 350,670 350,785 430,785' fill='none' stroke='#222' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='430' cy='785' r='5.5' fill='#222'/>
+<line x1='40' y1='361' x2='76' y2='361' stroke='#0e9488' stroke-width='5'/><text x='86' y='366' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>Throttle in (D25)</text>
+<line x1='220' y1='361' x2='256' y2='361' stroke='#8a5a00' stroke-width='5'/><text x='266' y='366' font-family='Segoe UI,Arial,sans-serif' font-size='14' text-anchor='start' font-weight='normal' fill='#222'>To ESC (D26)</text>
 </svg>

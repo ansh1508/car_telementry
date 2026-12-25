@@ -1,11 +1,11 @@
-# Car telemetry: ESP32 + MPU6050 + GPS + temperature probe
+# WrenchWise: ESP32 + MPU6050 + GPS + temperature probe
 
 When the ESP32 gets power it starts reading the sensors and makes the data available to a live dashboard in one of two ways:
 
-- **USB mode (current):** the ESP32 sends the data over its USB cable. Double-click `start_usb_dashboard.bat` and the dashboard opens on the laptop.
-- **WiFi mode:** the ESP32 creates its own WiFi network and serves the dashboard itself, with no laptop needed. It's currently off, because this board resets when WiFi starts (see the power section). Set `WIFI_ENABLED = true` once the power problem is fixed.
+- **USB mode:** the ESP32 sends the data over its USB cable. Double-click `start_usb_dashboard.bat` and the dashboard opens on the laptop.
+- **WiFi mode:** the ESP32 creates its own WiFi network and serves the dashboard itself, with no laptop needed.
 
-Both modes show the same dashboard.
+Both modes show the same dashboard. There is also an **Android app**, see [android/README.md](android/README.md).
 
 - **MPU6050:** acceleration and rotation, 100 samples per second
 - **GPS:** position, speed, altitude and satellites, once per second
@@ -13,6 +13,9 @@ Both modes show the same dashboard.
 - **Dashboard:** live charts, vibration level, jolts, tilt, GPS track, temperature, hotspot status
 - **Satellite map:** the path you drove, drawn in yellow on Esri satellite imagery. It needs internet, so it works in USB mode on a laptop; offline (WiFi mode) the plain track shows instead. Drag the map to look around; it follows the car again after 15 s.
 - **Locate the car:** the car is a labelled dot with a circle showing GPS accuracy. **Locate car** jumps back to it, and **Open in Google Maps** gives directions to it. If the GPS loses its fix or the ESP32 goes offline, the dot turns grey and shows when and where it was last seen. That last position is kept in the browser, so it survives a page reload.
+- **Buzzer:** sounds on every alarm, with or without a phone or laptop
+- **Car on/off:** from the app or dashboard. Off holds the motor at "stop"; steering still works
+- **Vehicle health:** a score out of 100 and the likely fault, from an AI model that runs on the ESP32
 - **Recording:** every sample is saved to the microSD card automatically from power-on
 
 ## 1. Wiring
@@ -36,6 +39,16 @@ Both modes show the same dashboard.
 | DS18B20 | Red (VCC) | 3V3 |
 | DS18B20 | Black (GND) | GND |
 | DS18B20 | Yellow (DATA) | GPIO4, plus a **4.7 kΩ resistor from yellow to red (3V3)** |
+| Buzzer (2 legs) | Long leg (+) | GPIO27, through a **100 Ω resistor** (up to 220 Ω) |
+| Buzzer | Short leg (−) | GND |
+| RC receiver | Throttle channel (CH2) signal pin | GPIO25 |
+| RC receiver | Throttle channel − (GND) | GND |
+| Motor ESC lead | White (signal) | GPIO26 |
+| Motor ESC lead | Red and black | Receiver CH2 + and −, as before (use jumper wires) |
+
+**Car on/off:** the ESP32 sits between the receiver and the ESC on the throttle channel only. When the car is on, it copies the remote's throttle to the ESC; when it's off, or the receiver signal is missing, it sends "stop". If your receiver's signal is 5 V instead of 3.3 V (check with a multimeter), use a divider: 10 kΩ from the signal to GPIO25, and 20 kΩ from GPIO25 to GND. A single resistor in series is not enough.
+
+The buzzer beeps once at power-on. If it only clicks, stays silent or never stops, press **Change buzzer type** on the dashboard or in the app until it beeps three times.
 
 Diagrams: [docs/wiring_diagram.png](docs/wiring_diagram.png) and [docs/breadboard_layout.png](docs/breadboard_layout.png).
 
@@ -71,9 +84,20 @@ Arduino IDE:
 
 The bridge finds the ESP32's port by itself. If it picks the wrong one, run `python usb_bridge.py --port COM5`. If the cable comes out, the page shows "Disconnected" and recovers when you plug it back in.
 
-## 4b. Use it over WiFi (after the power fix)
+## 4b. Use the app and the dashboard with no cable
 
-Set `WIFI_ENABLED = true` at the top of `car_telemetry.ino` and upload again. Then:
+1. Turn on the phone's hotspot (the one in `secrets.h`; see the hotspot section below).
+2. Join the laptop to that hotspot.
+3. Switch on the car's battery.
+4. Double-click **`start_wireless_dashboard.bat`** on the laptop, and open the WrenchWise app on the phone. Both find the car by themselves and work at the same time.
+
+If the laptop doesn't find the car, run `start_wireless_dashboard.bat <address>` with the address the app shows after "Live". Close the USB dashboard window first, since both use the same page address.
+
+### Several cars
+
+The **My cars** column lists every car with its health score and any active alarm. Click one to see its full dashboard. Car 1 is the car you're connected to. Cars marked **Demo** show made-up data. **+ Add car** adds another real car (another ESP32 with this firmware on the same network) by its address, or a demo car if you leave the address empty. The list is kept in that browser.
+
+### Without the laptop script
 
 1. Power the ESP32 from USB or a power bank. It starts by itself.
 2. On a phone or laptop, join the WiFi network **`CarTelemetry`** with the password **`car12345`**.
@@ -105,23 +129,39 @@ Columns: `ms, ax, ay, az, gx, gy, gz, lat, lon, kmph, alt_m, sats, hdop, utc, te
 
 The dashboard raises a red alert at the top, and puts ⚠ in the browser tab title, when:
 
-| Alert | Condition | Setting in `dashboard.h` |
+| Alert | Condition | Setting in `car_telemetry.ino` |
 |---|---|---|
+| Too hot | Temperature reaches the limit, 50 °C at first. Stops 2 °C below it | dashboard or app |
+| Temperature rising fast | Up 5 °C or more within 30 s | `TEMP_RISE_C` |
+| Vehicle health low | Health score below 50 | `HEALTH_ALARM` |
 | Possible accident | Vibration (the Vibration chart) above 3 m/s² | `ACCIDENT_VIB` |
 | Vehicle rolled over | Pitch or roll beyond 60° | `ROLLOVER_DEG` |
-| Sudden speed-up | GPS speed rises more than 5 km/h within 2 s | `SURGE_KMPH`, `SURGE_SECS` |
-| Hard braking | GPS speed drops more than 5 km/h within 2 s | `BRAKE_KMPH`, `SURGE_SECS` |
-| Overspeeding | Over 10 km/h for 2 s without a break | `OVERSPEED_KMPH`, `OVERSPEED_SECS` |
+| Sudden speed-up | GPS speed rises more than 5 km/h within 2 s | `SURGE_KMPH`, `SPEED_SPAN_MS` |
+| Hard braking | GPS speed drops more than 5 km/h within 2 s | `BRAKE_KMPH`, `SPEED_SPAN_MS` |
+| Overspeeding | Over 10 km/h for 2 s without a break | `OVERSPEED_KMPH`, `OVERSPEED_MS` |
 
-The limits are set for the RC car demo. For a real car, use 15 km/h for speed-up and braking, and 60 km/h for 5 s for overspeeding.
+The ESP32 decides all of these itself. Each new alarm beeps the buzzer three times, and it keeps beeping once a second while the car is too hot, rolled over or speeding. The limits are set for the RC car demo. For a real car, use 15 km/h for speed-up and braking, and 60 km/h for 5 s for overspeeding.
 
-Each episode raises one alert, which stays until you press **Clear alerts**. Each new alert also **beeps and vibrates the phone**. Phones only allow this after you've tapped the page once, so tap anywhere after opening the dashboard. Speed alerts need a GPS fix. After changing `dashboard.h`, restart `start_usb_dashboard.bat`; for WiFi mode, upload the firmware again.
+Each episode raises one alert, which stays until you press **Clear alerts**. Each new alert also **beeps and vibrates the phone**. Browsers only allow this after you've tapped the page once, so tap anywhere after opening the dashboard; the Android app has no such limit. Speed alerts need a GPS fix. After changing `dashboard.h`, restart `start_usb_dashboard.bat` or `start_wireless_dashboard.bat`; for WiFi mode, upload the firmware again.
+
+## Vehicle health model
+
+Every 2 s of driving, a random forest looks at how the car shakes and how hot it is, and estimates how bad four faults are: wheel out of balance, loose part, motor working too hard, motor overheating. The score is 100 minus the worst one, averaged over about 15 s. It appears after 10 s of driving and ignores a parked car.
+
+**The model is trained on synthetic data** (`ml/train_health.py`), because there are no labelled runs of the real car yet. [ml/health_report.md](ml/health_report.md) shows how well it learned the simulation. Its accuracy on the real car is unknown.
+
+```
+python ml/train_health.py   # train again, writes health_model.h
+python ml/test_health.py    # check the ESP32 code gives the same answers as Python (needs gcc)
+```
 
 ## Settings (top of `car_telemetry.ino`)
 
 | Setting | Default | Change it when |
 |---|---|---|
-| `WIFI_ENABLED` | `false` | the board's power is fixed and you want the WiFi dashboard |
+| `WIFI_ENABLED` | `true` | the board resets when WiFi starts (see the power section) |
+| `BUZZER_PIN` | 27 | the buzzer is wired to another pin |
+| `THROTTLE_IN_PIN` / `THROTTLE_OUT_PIN` | 25 / 26 | the receiver or ESC is wired to other pins |
 | `AP_SSID` / `AP_PASS` | `CarTelemetry` / `car12345` | you want a different network name or password (8+ characters) |
 | `HOTSPOT_SSID` / `HOTSPOT_PASS` (in `secrets.h`) | empty (off) | you want the satellite map on your phone (see the WiFi section) |
 | `WIFI_TX_POWER` | `WIFI_POWER_8_5dBm` | power is solid and you want more range: `WIFI_POWER_15dBm` |
